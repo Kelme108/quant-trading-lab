@@ -1,6 +1,6 @@
 ---
 tipo: estado
-atualizado: 2026-11-24
+atualizado: 2026-11-27
 tags: [cerebro, estado]
 ---
 
@@ -11,6 +11,14 @@ tags: [cerebro, estado]
 ## Em uma frase
 
 A **esteira roda em backtest** (exploração, teto de US$ 15 por noite, agente no Sonnet); **os 25 robôs da demo estão parados** (mercado fechado); o portão das regras P foi trocado por custo medido + barra estatística; nenhuma regra tem evidência para dinheiro real.
+
+## Atualização 2026-11-27
+
+- **Demo (terminal XP, conta demo hedging, no Debian via Wine):** 27 robôs rodaram o pregão de hoje; 51 estão retirados em `live/retirados.json` (32 negativos no 1º corte, a P-004 inteira, 5 negativos no 2º corte e 13 sem nenhum trade, retirados hoje). O resultado deles fica congelado e separado do total oficial.
+- **Hoje:** 99 operações, R$ −481 no dia. Os 27 ativos somam R$ +5.763,67 em 416 operações; os retirados, R$ −5.925,19; total geral (ativos + retirados): R$ −161,52. Três ativos fecharam o acumulado no negativo: e156-b5-wdo (−30), e225-wdo (−55) e e418-b5-wdo (−25). As maiores perdas do dia vieram dos robôs de WDO.
+- **Desligamento às 18h:** sem posição aberta. Os robôs saíram pelo comando `stop`, o terminal XP foi fechado com `taskkill` sem `/F` (o login continua salvo) e o portal foi parado. Saídas forçadas à mão ficam em `live/excluidos.json`, fora do placar; hoje não houve nenhuma.
+- **Esteira:** pausada (`ops/state/STOP_ESTEIRA`). A rodada da noite de 26/11 parou depois de B-154..B-156 porque o PC suspendeu sozinho com 15 min sem uso. Selecionada: E-1549|WIN|1m|win_min=10. O portal mostra a esteira dia a dia.
+- **Pendente do dono:** desligar a suspensão automática na tomada (ela derruba a esteira à noite e os robôs no pregão) e fazer o push dos commits locais.
 
 ## Atualização 2026-11-24
 
