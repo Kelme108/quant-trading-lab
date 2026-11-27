@@ -207,6 +207,75 @@ def screen_fails(root: Path) -> dict:
                       for k, c in sorted(counts.items(), key=lambda kv: -kv[1])]}
 
 
+def by_day(root: Path, tz, log: list[dict], top_n: int = 60) -> dict:
+    """The conveyor day by day (owner 2026-11-26: "deixe separado por cada dia que a esteira rodou para eu ver as
+    estrategias de hoje ... todas, as melhores, recentes, por dia"). One row per family and market: its best variant on
+    the screen (passed first, then fewest failed criteria, then mean net per trade). Day = Sao Paulo calendar day of the
+    screen run. Exploration only, like everything on this page."""
+    def rank(r: dict) -> tuple:
+        m = r.get("measured") or {}
+        return (bool(r.get("passed_screen")), -len(r.get("fails") or []), m.get("mean_net_brl") or -1e9)
+
+    def day_of(at: str | None) -> str | None:
+        return datetime.fromisoformat(at).astimezone(tz).date().isoformat() if at else None
+
+    days: dict[str, dict] = {}
+    def bucket(day: str) -> dict:
+        return days.setdefault(day, {"day": day, "runs": 0, "families": set(), "variants": 0, "passed": 0, "selected": [],
+                                     "rows": [], "cost_usd": 0.0, "agent_calls": 0, "batches": 0, "rejected": 0})
+    for path in sorted(glob.glob(str(root / "research" / "b3" / "esteira" / "runs" / "*.json"))):
+        run = _json(Path(path)) or {}
+        day = day_of(run.get("generated_at_utc"))
+        if not day:
+            continue
+        b = bucket(day)
+        b["runs"] += 1
+        for fid, fam in (run.get("families") or {}).items():
+            b["families"].add(fid)
+            for mk, m in (fam.get("markets") or {}).items():
+                rows = m.get("rows") or []
+                b["variants"] += len(rows)
+                b["passed"] += int(m.get("passed_screen") or 0)
+                if m.get("selected"):
+                    b["selected"].append(m["selected"] if isinstance(m["selected"], str) else m["selected"].get("variant"))
+                if not rows:
+                    continue
+                best = max(rows, key=rank)
+                ms = best.get("measured") or {}
+                b["rows"].append({"family": fid, "title": fam.get("title"), "hypothesis": _clip(fam.get("hypothesis"), 500),
+                                  "market": mk, "variant": best.get("variant"), "tf": best.get("tf"), "versions": len(rows),
+                                  "passed_versions": int(m.get("passed_screen") or 0), "selected": bool(m.get("selected")),
+                                  "trades": ms.get("trades"), "trades_per_year": ms.get("trades_per_year"),
+                                  "mean_net": ms.get("mean_net_brl"), "total_net": ms.get("total_net_brl"),
+                                  "hit": ms.get("hit_rate"), "positive_slices": ms.get("positive_slices"),
+                                  "fails": [FAIL_LABELS.get(f, f) for f in best.get("fails") or []],
+                                  "passed": bool(best.get("passed_screen")), "day": day, "run": run.get("run"),
+                                  "at_utc": run.get("generated_at_utc")})
+    for r in log:
+        day = day_of(r.get("at_utc"))
+        if not day or r.get("event") not in ("agent", "batch_done"):
+            continue
+        b = bucket(day)
+        if r["event"] == "agent":
+            b["cost_usd"] += float(r.get("cost_usd") or 0.0)
+            b["agent_calls"] += 1
+        else:
+            b["batches"] += 1
+    for f in _jsonl(root / "research" / "b3" / "esteira" / "families.jsonl"):
+        if f.get("rejected") and f.get("screened_at_utc"):
+            bucket(day_of(f["screened_at_utc"]))["rejected"] += 1
+    every = [r for b in days.values() for r in b["rows"]]
+    best_all = sorted((r for r in every if (r["mean_net"] or 0) > 0),
+                      key=lambda r: (r["passed"], -len(r["fails"]), r["mean_net"] or 0), reverse=True)[:top_n]
+    out = []
+    for day in sorted(days, reverse=True):
+        b = days[day]
+        b["rows"].sort(key=lambda r: (r["passed"], -len(r["fails"]), r["mean_net"] or -1e9), reverse=True)
+        out.append(b | {"families": len(b["families"]), "cost_usd": round(b["cost_usd"], 2),
+                        "positive": sum(1 for r in b["rows"] if (r["mean_net"] or 0) > 0)})
+    return {"days": out, "best": best_all}
+
+
 def exit_picks(root: Path, exits: dict) -> dict:
     """Every exit-menu pick (V menu and BRL menu, all runs; latest wins per variant+exit)."""
     rows, runs, versions = {}, 0, 0
@@ -310,6 +379,7 @@ def esteira_state(root: Path = ROOT, now: datetime | None = None) -> dict:
         "gates": _gates(root),
         "cycles": cycles(log),
         "nights": nights(log, start_hour, tz),
+        "by_day": by_day(root, tz, log),
         "note": "docs/cerebro/decisoes/2026-11-21-auditoria-backtest-demo.md",
     })
 

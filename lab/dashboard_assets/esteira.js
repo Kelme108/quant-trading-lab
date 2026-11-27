@@ -4,7 +4,7 @@
    conveyor already wrote: the hourly cycle and its agent cost against the nightly cap, why variants are cut in the
    screen, the exit menus (S1-S4 in V, B1-B5 in R$) and the P-rule gate. Exploration figures only; read-only. */
 
-const ES = { data: null, at: 0, loading: false, error: null, menu: 'all', all: false };
+const ES = { data: null, at: 0, loading: false, error: null, menu: 'all', all: false, day: null, dayAll: false, dayPos: false, bestAll: false };
 function esLoad(force) {
   if (!LIVE || ES.loading || (!force && ES.data && Date.now() - ES.at < 30000)) return;
   ES.loading = true;
@@ -113,6 +113,70 @@ function esNights(d) {
     h('div', { class: 'tablewrap' }, simpleTable(['Noite', 'Custo', 'Chamadas', 'Lotes', 'Famílias'], rows, [1, 2, 3, 4])));
 }
 
+/* ---- day by day (owner 2026-11-26: "deixe separado por cada dia que a esteira rodou para eu ver as estrategias de hoje.
+   Faça uma visualização de todas, as melhores, recentes, por dia") ---- */
+const esFam = (r) => h('span', { title: (r.title || '') + (r.hypothesis ? '\n\n' + r.hypothesis : '') }, r.family);
+const esVerdict = (r) => r.selected ? h('span', { class: 'pos' }, '★ selecionada') : r.passed ? h('span', { class: 'pos' }, 'passou') :
+  h('span', { class: 'sub', title: 'Caiu em: ' + r.fails.join('; ') }, `caiu em ${r.fails.length} ${r.fails.length === 1 ? 'critério' : 'critérios'}`);
+function esFamCols(withDay) {
+  return [
+    { key: 'rank', label: '#', num: true, val: (r) => r.rank, cell: (r) => nf0.format(r.rank + 1) },
+    withDay ? { key: 'day', label: 'Dia', val: (r) => r.at_utc, cell: (r) => esDay(r.day) } : null,
+    { key: 'family', label: 'Família', val: (r) => r.family, cell: esFam },
+    { key: 'title', label: 'Ideia', nw: false, val: (r) => r.title, cell: (r) => h('span', { title: r.hypothesis || '' }, r.title || dash) },
+    { key: 'mk', label: 'Mercado', val: (r) => r.market + r.tf, cell: (r) => `${r.market} ${r.tf} min` },
+    { key: 'params', label: 'Melhor versão', nw: false, cell: (r) => esVariant(r.variant).p },
+    { key: 'net', label: 'Líquido/trade', num: true, val: (r) => r.mean_net, cell: (r) => esBrl(r.mean_net) },
+    { key: 'hit', label: 'Acerto', num: true, val: (r) => r.hit, cell: (r) => esPct(r.hit, 1) },
+    { key: 'tpy', label: 'Trades/ano', num: true, val: (r) => r.trades_per_year, cell: (r) => ok(r.trades_per_year) ? nf0.format(r.trades_per_year) : dash },
+    { key: 'slices', label: 'Fatias +', num: true, val: (r) => r.positive_slices, cell: (r) => ok(r.positive_slices) ? `${r.positive_slices}/8` : dash },
+    { key: 'v', label: 'Versões', num: true, val: (r) => r.versions, cell: (r) => r.passed_versions ? `${r.passed_versions} de ${r.versions}` : nf0.format(r.versions) },
+    { key: 'verdict', label: 'Triagem', nw: false, val: (r) => (r.selected ? 2 : r.passed ? 1 : 0) * 100 - r.fails.length, cell: esVerdict },
+  ].filter(Boolean);
+}
+function esDays(d) {
+  const days = d.by_day.days;
+  if (!ES.day || !days.some((x) => x.day === ES.day)) ES.day = days.length ? days[0].day : null;
+  const rows = days.map((x) => ({ ...x, key: x.day }));
+  const table = dataTable({ id: 'es-days', label: 'A esteira por dia', rows, sort0: { key: 'day', dir: -1 },
+    cols: [{ key: 'day', label: 'Dia', val: (x) => x.day, cell: (x) => h('button', { type: 'button', class: 'linkbtn', 'data-fkey': 'es-day:' + x.day, 'aria-pressed': String(ES.day === x.day), onclick: () => { ES.day = x.day; ES.dayAll = false; render(); } }, (ES.day === x.day ? '▸ ' : '') + esDay(x.day)) },
+      { key: 'batches', label: 'Lotes', num: true, val: (x) => x.batches, cell: (x) => nf0.format(x.batches) },
+      { key: 'fam', label: 'Famílias', num: true, val: (x) => x.families, cell: (x) => nf0.format(x.families) },
+      { key: 'var', label: 'Versões', num: true, val: (x) => x.variants, cell: (x) => nf0.format(x.variants) },
+      { key: 'pos', label: 'Famílias com líquido > 0', num: true, val: (x) => x.positive, cell: (x) => nf0.format(x.positive) },
+      { key: 'passed', label: 'Versões aprovadas', num: true, val: (x) => x.passed, cell: (x) => x.passed ? h('span', { class: 'pos' }, nf0.format(x.passed)) : '0' },
+      { key: 'sel', label: 'Selecionadas', num: true, val: (x) => x.selected.length, cell: (x) => x.selected.length ? h('span', { class: 'pos', title: x.selected.join('\n') }, nf0.format(x.selected.length)) : '0' },
+      { key: 'rej', label: 'Recusadas na checagem', num: true, val: (x) => x.rejected, cell: (x) => nf0.format(x.rejected) },
+      { key: 'cost', label: 'Custo', num: true, val: (x) => x.cost_usd, cell: (x) => esUsd(x.cost_usd) }] });
+  return card('A esteira por dia', 'Um dia por linha, no horário de Brasília. Clique no dia para ver as estratégias dele logo abaixo.', table);
+}
+function esDayDetail(d) {
+  const x = d.by_day.days.find((y) => y.day === ES.day);
+  if (!x) return null;
+  let rows = x.rows.map((r, i) => ({ ...r, rank: i, key: r.family + r.market }));
+  if (ES.dayPos) rows = rows.filter((r) => (r.mean_net || 0) > 0);
+  const shown = ES.dayAll ? rows : rows.slice(0, 30);
+  const kpis = h('div', { class: 'kpis' },
+    kpi('Famílias testadas', nf0.format(x.families), `${nf0.format(x.batches)} lote(s); ${nf0.format(x.rejected)} recusada(s) antes da triagem`),
+    kpi('Versões lidas', nf0.format(x.variants), 'cada combinação de parâmetros conta como um teste'),
+    kpi('Com líquido > 0', nf0.format(x.positive), `de ${nf0.format(x.rows.length)} família/mercado (melhor versão)`),
+    kpi('Aprovadas na triagem', x.passed ? h('span', { class: 'pos' }, nf0.format(x.passed)) : '0', x.selected.length ? 'selecionadas: ' + x.selected.join(', ') : 'nenhuma selecionada'),
+    kpi('Custo do dia', esUsd(x.cost_usd), `${nf0.format(x.agent_calls)} chamada(s) de agente`));
+  const filters = h('div', { class: 'filters' }, segmented('Mostrar', 'es-daypos', ES.dayPos ? 'pos' : 'all', [['all', 'todas'], ['pos', 'só líquido > 0']], (v) => { ES.dayPos = v === 'pos'; render(); }));
+  const table = rows.length ? dataTable({ id: 'es-day-rows', label: 'Estratégias do dia', rows: shown, sort0: { key: 'rank', dir: 1 }, cols: esFamCols(false) }) : emptyState('Nada para mostrar com este filtro.', '');
+  const more = rows.length > 30 ? h('button', { type: 'button', 'data-fkey': 'es-dayall', onclick: () => { ES.dayAll = !ES.dayAll; render(); } }, ES.dayAll ? 'Mostrar só as 30 primeiras' : `Mostrar todas (${rows.length})`) : null;
+  return card(`Estratégias de ${esDay(x.day)}`, 'Uma linha por família e mercado, com a melhor versão dela na triagem: primeiro as aprovadas, depois as que caíram em menos critérios, depois o maior líquido por trade. Passe o mouse na família ou na ideia para ler a hipótese.',
+    h('div', { class: 'rx-stack' }, kpis, filters, table, more));
+}
+function esBest(d) {
+  const rows = d.by_day.best.map((r, i) => ({ ...r, rank: i, key: r.family + r.market + r.run }));
+  if (!rows.length) return null;
+  const shown = ES.bestAll ? rows : rows.slice(0, 20);
+  const more = rows.length > 20 ? h('button', { type: 'button', 'data-fkey': 'es-bestall', onclick: () => { ES.bestAll = !ES.bestAll; render(); } }, ES.bestAll ? 'Mostrar só as 20 primeiras' : `Mostrar as ${rows.length}`) : null;
+  return card('As melhores de todas as rodadas', `Melhor versão de cada família, de todos os dias, só as com líquido > 0: aprovadas primeiro, depois as que caíram em menos critérios. Backtest na exploração; não é aprovação para conta real.`,
+    h('div', { class: 'rx-stack' }, dataTable({ id: 'es-best', label: 'Melhores de todas as rodadas', rows: shown, sort0: { key: 'rank', dir: 1 }, cols: esFamCols(true) }), more));
+}
+
 function pageEsteira() {
   const head = rxHeader('B3: WIN e WDO', 'Esteira de estratégias', 'Agentes escrevem famílias de regras simples para o mini índice e o mini dólar; cada versão é triada na exploração com uma saída padrão e depois com os menus de saída (stop e alvo em V ou em reais). Tudo aqui é backtest na exploração: nada foi lido na validação nem no teste final.');
   if (!LIVE) return h('div', { class: 'rx rx-stack' }, head, card('Esteira', null, notAvailable('Esteira', 'o snapshot estático não lê os arquivos da esteira. Abra o painel com python -m lab.dashboard serve.')));
@@ -120,6 +184,6 @@ function pageEsteira() {
   if (!ES.data) return h('div', { class: 'rx rx-stack' }, head, ES.error ? emptyState('Não foi possível ler a esteira.', ES.error) : loadingState('Lendo a esteira…'));
   const d = ES.data;
   return h('div', { class: 'rx rx-stack' }, head, ES.error ? emptyState('Última leitura falhou; mostrando a anterior.', ES.error) : null,
-    esStatus(d), esPicks(d), h('div', { class: 'grid g2' }, esScreen(d), esGates(d)), esExits(d), esSelected(d), esCycles(d), esNights(d),
+    esStatus(d), esDays(d), esDayDetail(d), esBest(d), esPicks(d), h('div', { class: 'grid g2' }, esScreen(d), esGates(d)), esExits(d), esSelected(d), esCycles(d), esNights(d),
     h('p', { class: 'sub' }, 'Atualizado em ' + esWhen(d.generated_at_utc) + '. A página relê os arquivos a cada minuto.'));
 }

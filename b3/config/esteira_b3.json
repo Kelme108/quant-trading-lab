@@ -58,7 +58,8 @@
   },
   "limits": {
     "max_families_per_day": 100000,
-    "max_agent_cost_usd_per_day": 30.0,
+    "max_agent_cost_usd_per_day": 1000.0,
+    "_budget_2026_11_26": "Owner 2026-11-26 ~21:30: 'Deixe rodando a noite toda com gasto até chegar o limite do uso, e quando chegar no limite, aguardar ate resetar e continuar'. The agent runs on the owner's Claude subscription (OAuth login, no API key), so the USD figure is the CLI's notional cost and the real brake is the subscription usage limit: the cap goes to 1000 so it never stops the run first. On a usage limit the cycle logs usage_limit and the next hourly run tries again (b3/esteira_cycle.py). ops/state/STOP_ESTEIRA is put back at 07:00 by trade-esteira-stop.timer.",
     "budget_day_starts_at_hour": 21,
     "_budget_2026_11_25": "Owner 2026-11-25 ~16:00: 'rode outra esteira com gasto de 30 dol' -> US$30 in total for this run. The budget day start moved from 21 to 15 so the 30 covers 2026-11-25 15:00 to 2026-11-26 15:00 (one window, not 30 before 21:00 + 30 after). ops/state/STOP_ESTEIRA removed for the run and put back by trade-esteira-stop.timer at 07:00 on 2026-11-26; the hour goes back to 21 afterwards. Same day ~16:10, owner: 'quero que comece agora até as 17:20, pode ser um ciclo de 15 dol' -> cap US$15 for the window and ops/state/STOP_ESTEIRA at 17:20 (no new batch after that). Run ended ~17:05 at the owner's request to shut the PC down (US$2.45 spent, batches B-150..B-153); cap and hour restored to 30 / 21.",
     "_budget_2026_11_23": "Owner 2026-11-23 ~22:00: 'apos terminar pode rodar uma esteira durante a noite, gaste 30 $' -> US$30 for the budget day starting 2026-11-23 21:00 Sao Paulo. ops/state/STOP_ESTEIRA (paused since 09:05 that day) was removed for the night and is put back at 07:00 on 2026-11-24, so this cap does not carry into the following nights without a new word from the owner.",
