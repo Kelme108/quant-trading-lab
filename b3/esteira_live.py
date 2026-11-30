@@ -44,9 +44,11 @@ def _ceil_tick(x: float, tick: float) -> float:
 
 
 def build(family_id: str, market: str, tf: int, params: dict, exit_id: str,
-          other_market_ok: bool = False) -> type[ProxyStrategy]:
+          other_market_ok: bool = False, spec_override: dict | None = None) -> type[ProxyStrategy]:
     """`other_market_ok`: DEMO only (owner 2026-11-23, "todos nos dois ativos"): run the family on a market it was never
-    screened on. The rule code is unchanged; there is no research number for that market to compare with."""
+    screened on. The rule code is unchanged; there is no research number for that market to compare with.
+    `spec_override`: DEMO only (owner 2026-11-30, the R$ 2,000 section): keys replace the exit's own (None drops one),
+    e.g. a fixed BRL stop and target with no trail. The exit then differs from the one researched; the hash says so."""
     fams = {f.id: f for f in es.load_families()}
     if family_id not in fams:
         raise SystemExit(f"unknown conveyor family {family_id}")
@@ -55,12 +57,17 @@ def build(family_id: str, market: str, tf: int, params: dict, exit_id: str,
         raise SystemExit(f"{family_id} does not run on {market} {tf}m")
     if params not in fam.variants():
         raise SystemExit(f"{family_id}: {params} is not a variant of its grid")
-    spec = EXITS[exit_id]
+    spec = dict(EXITS[exit_id])
+    for k, v in (spec_override or {}).items():
+        if v is None:
+            spec.pop(k, None)
+        else:
+            spec[k] = v
 
     class EsteiraRule(_Base):
         pass
 
-    EsteiraRule.name = f"{family_id}_{exit_id}_{tf}m_" + "_".join(f"{k}{v}" for k, v in params.items())
+    EsteiraRule.name = f"{family_id}_{exit_id}{'x' if spec_override else ''}_{tf}m_" + "_".join(f"{k}{v}" for k, v in params.items())
     EsteiraRule.symbol = market
     EsteiraRule.timeframe_min = tf
     EsteiraRule.warmup = 22 * BARS_PER_SESSION_1M // tf

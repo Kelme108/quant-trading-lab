@@ -7,22 +7,26 @@
    The page polls every 5 s and moves the candles in place; it is drawn again only when something structural changes
    (a trade, the position, the robot's status). A demonstration is NOT evidence. */
 
-const DB = { data: null, at: 0, loading: false, error: null, sig: '', sel: null, tf: '1m', view: null, els: {} };
+const DB = { data: null, at: 0, loading: false, error: null, sig: '', sel: null, tf: '1m', view: null, els: {}, sec: 'main' };
+/* two sections share this page code (owner 2026-11-30): the main demo and the R$ 2,000 WIN-only one */
+const DB_SEC = { main: { api: '/api/demo-b3', route: 'b3-demo' }, '2k': { api: '/api/demo-2k', route: 'b3-demo-2k' } };
+const dbRoboId = (i) => String(i.id).replace(/^(demo|live)-(b3|2k)-/, '').toUpperCase();
 const DB_TF = { '1m': 60, '5m': 300, '15m': 900 };
 function dbLoad(force) {
   if (!LIVE || DB.loading || (!force && DB.data && Date.now() - DB.at < 5000)) return;
   DB.loading = true;
-  fetch('/api/demo-b3', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then((d) => { DB.data = d; DB.error = null; DB.at = Date.now(); })
+  const sec = DB.sec;
+  fetch(DB_SEC[sec].api, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((d) => { if (sec === DB.sec) { DB.data = d; DB.error = null; DB.at = Date.now(); } })
     .catch((e) => { DB.error = String(e && e.message ? e.message : e); DB.at = Date.now(); })
     .finally(() => {
       DB.loading = false;
-      if (route.id !== 'b3-demo') return;
+      if (route.id !== DB_SEC[DB.sec].route) return;
       const sig = dbSig();
       if (sig !== DB.sig || !DB.view) { DB.sig = sig; render(); } else dbLive();
     });
 }
-if (LIVE) setInterval(() => { if (route.id === 'b3-demo') dbLoad(true); }, 5000);
+if (LIVE) setInterval(() => { if (route.id === DB_SEC[DB.sec].route) dbLoad(true); }, 5000);
 window.__demoB3 = () => ({ n: DB.view && DB.view.n || 0, chart: !!(DB.view && DB.view.chart), tf: DB.tf, sel: DB.sel });   /* read by the e2e check */
 const dbSig = () => JSON.stringify((DB.data && DB.data.items || []).map((i) => [i.id, i.status, i.phase, i.killswitch, i.trades && i.trades.length,
   i.feed && i.feed.position ? i.feed.position.volume : 0, i.snapshot && i.snapshot.last_signal && i.snapshot.last_signal.bar, i.alerts && i.alerts.length, i.vetoes && i.vetoes.length,
@@ -153,7 +157,7 @@ function dbStrip(items) {
     const e = DB.els[it.id] = { last: h('span', null, dbPx(it, last)), move: h('span', null, ok(last) && ok(pc) ? dbSigned((last / pc - 1) * 100) : dash),
       open: h('span', null, pos && ok(pos.open_result_brl) ? h('span', { class: tone(pos.open_result_brl) }, dbBrl(pos.open_result_brl)) : dash), upd: h('span', { class: 'sub' }, it.feed ? 'atualizado às ' + dbSecs(it.feed.updated_at) : '') };
     return h('button', { type: 'button', class: 'db-tile', 'aria-pressed': String(DB.sel === it.id), 'data-fkey': 'db-sel:' + it.id, onclick: () => { DB.sel = it.id; render(); } },
-      h('div', { class: 'db-tile-h' }, h('b', { title: `${it.market} · ${it.symbol}` }, String(it.id || '').replace(/^(demo|live)-b3-/, '').toUpperCase()), badge(st)),
+      h('div', { class: 'db-tile-h' }, h('b', { title: `${it.market} · ${it.symbol}` }, dbRoboId(it)), badge(st)),
       h('div', { class: 'db-tile-p' }, e.last, ' ', e.move),
       h('div', { class: 'db-pos' + (pos ? (pos.volume > 0 ? ' long' : ' short') : '') }, pos ? `${pos.volume > 0 ? '▲ Comprado' : '▼ Vendido'} ${nf0.format(Math.abs(pos.volume))} · aberto ` : 'Zerado', pos ? e.open : null),
       dbTileStats(it),
@@ -201,7 +205,7 @@ function dbOverview(items, mk, gone) {
 const dbGoneSum = (gone) => gone.reduce((a, i) => a + (i.retired.resultado_liquido_brl || 0), 0);
 function dbRetired(gone, mk) {
   if (!gone.length) return null;
-  const name = (i) => String(i.id).replace(/^(demo|live)-b3-/, '').toUpperCase();
+  const name = dbRoboId;
   const table = dataTable({ id: 'db-retired-' + mk, label: 'Robôs retirados', rows: gone.map((i) => ({ it: i, key: i.id })), sort0: { key: 'liq', dir: 1 },
     cols: [{ key: 'id', label: 'Robô', val: (r) => r.it.id, cell: (r) => h('button', { type: 'button', class: 'linkbtn', 'data-fkey': 'db-gone:' + r.it.id, onclick: () => { DB.sel = r.it.id; render(); } }, name(r.it)) },
       { key: 'at', label: 'Retirado em', val: (r) => r.it.retired.retirado_em, cell: (r) => dbDayTime(r.it.retired.retirado_em) },
@@ -215,7 +219,7 @@ function dbRetired(gone, mk) {
 function dbOpen(all) {
   const rows = all.filter((i) => !i.error && !i.retired && dbPosition(i)).map((i) => ({ it: i, pos: dbPosition(i), key: i.id }));
   if (!rows.length) return card('Em operação agora', 'Robôs comprados ou vendidos neste momento, nos dois ativos.', emptyState('Nenhum robô posicionado agora.', 'Todos estão zerados; quando um entrar, ele aparece aqui com o resultado aberto ao vivo.'));
-  const name = (i) => String(i.id).replace(/^(demo|live)-b3-/, '').toUpperCase();
+  const name = dbRoboId;
   const entryAt = (r) => r.it.open_entry ? (r.it.open_entry.fill_time || r.it.open_entry.ts) : (r.pos.entry_time || null);
   const longs = rows.filter((r) => r.pos.volume > 0).length;
   const table = dataTable({ id: 'db-open', label: 'Robôs em operação agora', rows, sort0: { key: 'mk', dir: 1 },
@@ -286,7 +290,10 @@ function dbItem(it) {
         alerts ? h('div', null, h('b', null, 'Avisos do robô'), alerts) : null)));
 }
 
-function pageDemoB3() {
+function pageDemoB3(sec) {
+  sec = sec || 'main';
+  if (DB.sec !== sec) { DB.sec = sec; DB.data = null; DB.error = null; DB.sig = ''; DB.sel = null; DB.mk = null; DB.at = 0; }
+  if (sec === '2k') return pageDemo2k();
   dbDrop();
   DB.els = {};
   const head = rxHeader('B3: WIN e WDO', 'Demonstração ao vivo na conta demo da Clear', 'Os robôs rodam a regra da pesquisa, sem mudar nada, com preço real e dinheiro fictício, no mini índice e no mini dólar. Serve para ver ao vivo como ela se comporta. Não é evidência de lucro: a pesquisa continua validando regras à parte, e só uma aprovada na validação e no teste final pode ir para dinheiro real.');
@@ -312,3 +319,33 @@ const DB_STYLE = `.db-strip{display:grid;grid-template-columns:repeat(auto-fit,m
 .db-k{font-size:11px;color:var(--ink2);white-space:nowrap}.db-v{font-size:13px;font-weight:600}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}`;
 (() => { const st = document.createElement('style'); st.textContent = DB_STYLE; document.head.append(st); })();
+
+/* ==================== the R$ 2,000 section (owner 2026-11-30) ====================
+   "mais uma seção da demo ... o saldo total da conta deve ser de 2000, só vai rodar mini indice ... take profit de 30 a 40
+   reais e o stop loss de 50 a 60 reais". Same XP demo account as the main section; the balance is the section's own:
+   the starting R$ 2,000 plus every closed trade of its robots plus what is open now. */
+function pageDemo2k() {
+  dbDrop();
+  DB.els = {};
+  const sec = (DB.data && DB.data.section) || {};
+  const start = ok(sec.saldo_inicial_brl) ? sec.saldo_inicial_brl : 2000;
+  const head = rxHeader('B3: WIN', 'Demo R$ 2.000 (mini índice, alvo e stop fixos)', `Segunda seção da demo, só no mini índice. Roda as mesmas estratégias de WIN da demo principal, mas cada entrada sai com alvo de R$ ${nf0.format(sec.take_profit_brl || 35)} e stop de R$ ${nf0.format(sec.stop_brl || 55)} por contrato, sem stop móvel. O saldo é desta seção: começa em R$ ${nf2.format(start)} e soma o resultado fechado e o aberto dos robôs dela. A conta demo da XP é a mesma da seção principal. Demonstração, não é evidência.`);
+  if (!LIVE) return h('div', { class: 'rx rx-stack' }, head, card('Demonstração', null, notAvailable('Demonstração ao vivo', 'o snapshot estático não lê os robôs. Abra o painel com python -m lab.dashboard serve.')));
+  dbLoad(false);
+  if (!DB.data) return h('div', { class: 'rx rx-stack' }, head, DB.error ? emptyState('Não foi possível ler a seção.', DB.error) : loadingState('Lendo os robôs da seção R$ 2.000…'));
+  const all = (DB.data.items || []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  if (!all.length) return h('div', { class: 'rx rx-stack' }, head, emptyState('Nenhum robô nesta seção.', 'Os arquivos ficam em live/config/demo-2k-*.json.'));
+  DB.mk = 'WIN';
+  const gone = all.filter((i) => i.retired), items = all.filter((i) => !i.retired);
+  if (!DB.sel || !all.some((i) => i.id === DB.sel)) DB.sel = (items[0] || all[0]).id;
+  const st = items.filter((i) => !i.error).map(dbStats);
+  const closed = st.reduce((a, s) => a + s.pnl, 0) + dbGoneSum(gone);
+  const open = items.reduce((a, i) => { const p = dbPosition(i); return a + (p && ok(p.open_result_brl) ? p.open_result_brl : 0); }, 0);
+  const bal = start + closed + open;
+  const balance = h('div', { class: 'kpis' },
+    kpi('Saldo inicial', 'R$ ' + nf2.format(start), sec.inicio ? 'desde ' + sec.inicio.split('-').reverse().join('/') : ''),
+    kpi('Saldo agora', h('span', { class: tone(bal - start) }, 'R$ ' + nf2.format(bal)), h('span', { class: tone(bal - start) }, dbBrl(bal - start)), ' no total'),
+    kpi('Resultado fechado', h('span', { class: tone(closed) }, dbBrl(closed)), 'todas as operações encerradas da seção'),
+    kpi('Resultado aberto', h('span', { class: tone(open) }, dbBrl(open)), 'posições abertas agora'));
+  return h('div', { class: 'rx rx-stack' }, head, card('Saldo da seção', null, balance), dbOpen(all), dbOverview(items, 'WIN', gone), dbStrip(items), dbItem(all.find((i) => i.id === DB.sel)), dbRetired(gone, 'WIN'));
+}

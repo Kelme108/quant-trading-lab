@@ -1324,6 +1324,12 @@ class _Handler(BaseHTTPRequestHandler):
                 from lab import demo_b3  # the Clear demo demonstration (owner 2026-11-16); reads files only
 
                 self._send(200, _embed(demo_b3.demo_state(ROOT)).encode("utf-8"), "application/json; charset=utf-8")
+            elif path == "/api/demo-2k":
+                from lab import demo_b3  # the R$ 2,000 WIN-only demo section (owner 2026-11-30); reads files only
+
+                state = demo_b3.demo_state(ROOT, prefix="demo-2k-")
+                state["section"] = demo_b3._read_json(ROOT / "live" / "secao-2k.json")
+                self._send(200, _embed(state).encode("utf-8"), "application/json; charset=utf-8")
             elif path == "/api/real-b3":
                 from lab import demo_b3  # the real-account section: same reader, live-b3-*.json configs
 

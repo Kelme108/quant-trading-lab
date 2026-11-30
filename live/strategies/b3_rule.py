@@ -42,7 +42,12 @@ class B3RuleStrategy:
     """live.core.engine.Strategy around a B3Strategy / ProxyStrategy instance."""
 
     def __init__(self, rule_id: str, market: str, snapshot_file: str | Path | None = None, symbol: str = "",
-                 take_profit: dict | None = None, esteira: dict | None = None) -> None:
+                 take_profit: dict | None = None, esteira: dict | None = None, fixed_exit: dict | None = None) -> None:
+        # Optional DEMO overlay (owner 2026-11-30, the R$ 2,000 section: "take profit de 30 a 40 reais e o stop loss de 50
+        # a 60 reais"): every entry gets a server stop and target at fixed BRL per contract from the signal bar's close,
+        # {"stop_brl": 55, "take_profit_brl": 35}; the rule's own stop moves (trail, breakeven) are dropped. The rule's
+        # time exit and the close-of-session flatten stay. Not a research result.
+        self.fixed_exit = fixed_exit
         # Optional DEMO overlay (owner 2026-11-17: "na faixa de 20, 30 ja esta adequado"): exit as soon as the open
         # position's profit, on the last closed bar, reaches take_profit["brl"]. {"brl": 25, "brl_per_point": 0.2}.
         # The rule's own code and hash are untouched; this is a demonstration setting, not a research result.
@@ -51,8 +56,13 @@ class B3RuleStrategy:
         self.snapshot_file, self.symbol = (Path(snapshot_file) if snapshot_file else None), symbol
         if esteira:                                    # a conveyor family variant + exit-menu exit (b3/esteira_live.py)
             from b3.esteira_live import build
+            over = None
+            if fixed_exit:
+                over = {"stop": ["brl", float(fixed_exit["stop_brl"])], "target": ["brl", float(fixed_exit["take_profit_brl"])],
+                        "trail": None, "breakeven": None,
+                        "what": f"fixed exit: target R$ {fixed_exit['take_profit_brl']:g}, stop R$ {fixed_exit['stop_brl']:g}"}
             self.rule = build(rule_id, market, int(esteira["tf"]), dict(esteira["params"]), str(esteira["exit"]),
-                              other_market_ok=bool(esteira.get("other_market_ok", False)))()
+                              other_market_ok=bool(esteira.get("other_market_ok", False)), spec_override=over)()
         else:
             self.rule = load_rule(rule_id, market)()
         self.name = f"demo-{rule_id}-{market}"
@@ -77,6 +87,8 @@ class B3RuleStrategy:
             return Signal("hold", reason="bar outside the regular session")
         window = kept[-self.warmup - 4:]
         sig = self.rule.signal(window, position)
+        if self.fixed_exit:
+            sig = self._fixed(sig, window[-1].close)
         if self.take_profit and position is not None and position.volume:
             side = 1.0 if position.volume > 0 else -1.0
             points = side * (window[-1].close - position.entry_price)
@@ -89,6 +101,21 @@ class B3RuleStrategy:
             except Exception:              # the portal's picture must never stop the robot
                 pass
         return sig
+
+    def _fixed(self, sig: Signal, close: float) -> Signal:
+        """The fixed_exit overlay: entries get stop/target at fixed BRL from `close`; stop moves are dropped."""
+        from b3.instruments import instrument_for
+        if sig.action == "move_stop":
+            return Signal("hold", reason="fixed_exit: the stop stays where it was set")
+        if sig.action not in ("enter", "enter_short"):
+            return sig
+        inst = instrument_for(self.symbol or self.market)
+        def pts(brl: float) -> float:
+            return max(math.ceil(brl / inst.point_value_brl / inst.tick_size - 1e-9) * inst.tick_size, inst.tick_size)
+        side = 1.0 if sig.action == "enter" else -1.0
+        stop = close - side * pts(float(self.fixed_exit["stop_brl"]))
+        tp = close + side * pts(float(self.fixed_exit["take_profit_brl"]))
+        return Signal(sig.action, stop_price=stop, take_profit=tp, reason=sig.reason + "_fx")
 
     def _snapshot(self, window: list[Bar], position: Position | None, sig: Signal) -> None:
         """What the portal draws (lab/demo_b3.py): today's session bars, the position and the last decision with the
