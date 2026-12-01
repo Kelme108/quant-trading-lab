@@ -158,7 +158,8 @@ def build_strategy(cfg: dict, broker: MT5Broker):
     s = cfg.get("strategy", {"name": "smoke"})
     if s.get("name") == "b3_rule":
         st = B3RuleStrategy(str(s["rule"]), str(s["market"]), cfg.get("snapshot_file"), cfg["symbols"][0],
-                           cfg.get("take_profit"), s.get("esteira"), s.get("fixed_exit"))
+                           cfg.get("take_profit"), s.get("esteira"), s.get("fixed_exit"),
+                           s.get("warmup_bars"))
         if len(cfg["symbols"]) != 1 or not cfg["symbols"][0].upper().startswith(st.market):
             raise SystemExit(f"a b3_rule runs on exactly one {st.market} contract (e.g. {st.market}Z26)")
         if int(cfg.get("timeframe_min", st.timeframe_min)) != st.timeframe_min:

@@ -42,7 +42,8 @@ class B3RuleStrategy:
     """live.core.engine.Strategy around a B3Strategy / ProxyStrategy instance."""
 
     def __init__(self, rule_id: str, market: str, snapshot_file: str | Path | None = None, symbol: str = "",
-                 take_profit: dict | None = None, esteira: dict | None = None, fixed_exit: dict | None = None) -> None:
+                 take_profit: dict | None = None, esteira: dict | None = None, fixed_exit: dict | None = None,
+                 warmup_bars: int | None = None) -> None:
         # Optional DEMO overlay (owner 2026-11-30, the R$ 2,000 section: "take profit de 30 a 40 reais e o stop loss de 50
         # a 60 reais"): every entry gets a server stop and target at fixed BRL per contract from the signal bar's close,
         # {"stop_brl": 55, "take_profit_brl": 35}; the rule's own stop moves (trail, breakeven) are dropped. The rule's
@@ -69,6 +70,12 @@ class B3RuleStrategy:
         self.hash = self.rule.hash                    # the same hash the research ledger records
         self.timeframe_min = int(self.rule.timeframe_min)
         self.warmup = int(self.rule.warmup)
+        # DEMO only (2026-12-01, the R$ 2,000 section's WDO part): a contract with a short history (WDOF27 had ~10k 1-minute
+        # bars on its first front-month day) can run on fewer warm-up bars. The rule's code is unchanged; its same-minute
+        # averages just see fewer sessions until the history fills in.
+        cap = warmup_bars or (esteira or {}).get("warmup_bars")
+        if cap:
+            self.warmup = min(self.warmup, int(cap))
         self.calendar = self.rule.calendar            # B3SessionCalendar with the rule's own SessionRules
         self.fetch_bars = self.warmup * 2 + 200       # raw bars to ask for: auctions and gaps are dropped below
 
