@@ -45,7 +45,8 @@ case "${1:-}" in
     # (one by name still starts it)
     for f in live/config/demo-b3-*.json live/config/demo-2k-*.json; do
       [ -f "$f" ] || continue
-      case "$f" in *-wdo.json) echo "  pulado      $(basename "$f" .json) (WDO desligado)"; continue ;; esac
+      # owner 2026-12-01: WDO back in the R$ 2,000 section only (demo-2k-*-wdo); the main section's WDO stays off
+      case "$f" in live/config/demo-b3-*-wdo.json) echo "  pulado      $(basename "$f" .json) (WDO desligado)"; continue ;; esac
       start_one "$(basename "$f" .json)"; sleep 2
     done ;;
   *) start_one "$1" "${2:-}" ;;
