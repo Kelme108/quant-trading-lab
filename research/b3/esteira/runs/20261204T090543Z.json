@@ -1,0 +1,3070 @@
+{
+ "run": "20261204T090543Z",
+ "generated_at_utc": "2026-12-04T09:05:43+00:00",
+ "config": "b3/config/esteira_b3.json",
+ "split": "exploration",
+ "default_exit": {
+  "kind": "target_stop_time",
+  "target_brl": 30.0,
+  "stop_brl": 30.0,
+  "max_hold_min": 30,
+  "_why": "one exit for every family so rules compete on the same footing; the owner will decide the demo stop/take-profit later and this block changes then (a change = a new screen run, its variants counted again)",
+  "_fills": "signal at the close of bar t; market order at the open of the 1-minute bar that starts at t's close (+ slippage); every 1-minute bar from the entry minute on: stop first (fills at the stop or the gap open, - slippage), then the target (a limit: needs a trade 1 tick through, fills at the target); time exit at the open of the first minute at or after entry + max_hold_min; flat at the session's flatten time; one position at a time; at most max_entries_per_session entries per session"
+ },
+ "families": {
+  "E-1698": {
+   "title": "Minute-of-day sign seasonality",
+   "hypothesis": "If at this minute of day the bar has closed the same way on most of the last 20 sessions, flow tied to the clock (index rebalancing, fixings, routine orders) repeats and the bar tends to go the same way.",
+   "code_hash": "890c32e346d0",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1698|WIN|1m|th=0.6",
+       "tf": 1,
+       "params": {
+        "th": 0.6
+       },
+       "measured": {
+        "trades": 2603,
+        "trades_per_year": 992.4277139874739,
+        "mean_net_brl": -0.7696119861698039,
+        "total_net_brl": -2003.2999999999995,
+        "hit_rate": 0.501728774490972,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         -298.8,
+         -1673.1,
+         567.1,
+         561.4,
+         -107.2,
+         -583.2,
+         329.6,
+         -799.1
+        ],
+        "exit_reasons": {
+         "target": 1129,
+         "stop": 1118,
+         "time": 349,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 2603,
+        "mean_net_brl": -2.209373799462159,
+        "hit_rate": 0.49596619285439875
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1698|WIN|1m|th=0.4",
+       "tf": 1,
+       "params": {
+        "th": 0.4
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.0902243589743592,
+        "total_net_brl": -6803.000000000001,
+        "hit_rate": 0.49935897435897436,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -264.6,
+         -570.6,
+         -449.8,
+         -773.8,
+         948.8,
+         -1821.6,
+         -1766.4,
+         -2105.0
+        ],
+        "exit_reasons": {
+         "stop": 2982,
+         "target": 2980,
+         "time": 278
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.5036858974358975,
+        "hit_rate": 0.4971153846153846
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1698|WIN|1m|th=0.5",
+       "tf": 1,
+       "params": {
+        "th": 0.5
+       },
+       "measured": {
+        "trades": 6031,
+        "trades_per_year": 2299.397442588727,
+        "mean_net_brl": -1.297811308240756,
+        "total_net_brl": -7827.1,
+        "hit_rate": 0.49278726579340076,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -1104.7,
+         -954.2,
+         -269.4,
+         873.0,
+         -593.7,
+         -2976.8,
+         -1524.5,
+         -1276.8
+        ],
+        "exit_reasons": {
+         "stop": 2707,
+         "target": 2643,
+         "time": 672,
+         "flatten": 9
+        }
+       },
+       "measured_p90": {
+        "trades": 6031,
+        "mean_net_brl": -2.734869839164318,
+        "hit_rate": 0.48665229646824737
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1698|WIN|5m|th=0.5",
+       "tf": 5,
+       "params": {
+        "th": 0.5
+       },
+       "measured": {
+        "trades": 2611,
+        "trades_per_year": 995.4778183716076,
+        "mean_net_brl": -1.5143240137878204,
+        "total_net_brl": -3953.899999999999,
+        "hit_rate": 0.4887016468785906,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         98.4,
+         -608.7,
+         -770.3,
+         -226.8,
+         -145.8,
+         -74.2,
+         -1252.3,
+         -974.2
+        ],
+        "exit_reasons": {
+         "stop": 1120,
+         "target": 1091,
+         "time": 382,
+         "flatten": 18
+        }
+       },
+       "measured_p90": {
+        "trades": 2611,
+        "mean_net_brl": -2.963615472998851,
+        "hit_rate": 0.47797778628877824
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1698|WIN|5m|th=0.4",
+       "tf": 5,
+       "params": {
+        "th": 0.4
+       },
+       "measured": {
+        "trades": 5539,
+        "trades_per_year": 2111.8160229645096,
+        "mean_net_brl": -1.839844737317205,
+        "total_net_brl": -10190.9,
+        "hit_rate": 0.48203646867665645,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -980.8,
+         -542.8,
+         -1689.5,
+         -913.1,
+         -876.5,
+         -980.6,
+         -2383.4,
+         -1824.2
+        ],
+        "exit_reasons": {
+         "stop": 2448,
+         "target": 2307,
+         "time": 765,
+         "flatten": 19
+        }
+       },
+       "measured_p90": {
+        "trades": 5539,
+        "mean_net_brl": -3.2899440332189926,
+        "hit_rate": 0.47319010651742194
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1698|WIN|5m|th=0.6",
+       "tf": 5,
+       "params": {
+        "th": 0.6
+       },
+       "measured": {
+        "trades": 883,
+        "trades_per_year": 336.6552713987474,
+        "mean_net_brl": -2.2800679501698764,
+        "total_net_brl": -2013.3000000000009,
+        "hit_rate": 0.4711211778029445,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         54.8,
+         -194.7,
+         -945.5,
+         -500.7,
+         41.2,
+         -142.9,
+         -212.7,
+         -112.8
+        ],
+        "exit_reasons": {
+         "stop": 377,
+         "target": 349,
+         "time": 148,
+         "flatten": 9
+        }
+       },
+       "measured_p90": {
+        "trades": 883,
+        "mean_net_brl": -3.742921857304643,
+        "hit_rate": 0.46319365798414497
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1699": {
+   "title": "Narrowest-range bar break",
+   "hypothesis": "A bar with the smallest range of the last n bars is a pause; a close beyond its high/low is a short burst from resting orders in that direction.",
+   "code_hash": "70567a70de2d",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1699|WIN|1m|n=7",
+       "tf": 1,
+       "params": {
+        "n": 7
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.2816346153846154,
+        "total_net_brl": -7997.400000000001,
+        "hit_rate": 0.49775641025641026,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -601.0,
+         70.3,
+         -2316.3,
+         -1905.6,
+         146.6,
+         -1200.4,
+         -1898.0,
+         -293.0
+        ],
+        "exit_reasons": {
+         "stop": 2997,
+         "target": 2949,
+         "time": 294
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.6980769230769233,
+        "hit_rate": 0.49423076923076925
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1699|WIN|1m|n=10",
+       "tf": 1,
+       "params": {
+        "n": 10
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.5450641025641028,
+        "total_net_brl": -9641.2,
+        "hit_rate": 0.49150641025641023,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -469.2,
+         -1617.3,
+         -2143.5,
+         -2047.4,
+         -535.8,
+         -1218.6,
+         -857.4,
+         -752.0
+        ],
+        "exit_reasons": {
+         "stop": 2974,
+         "target": 2882,
+         "time": 384
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.967948717948718,
+        "hit_rate": 0.48685897435897435
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1699|WIN|5m|n=4",
+       "tf": 5,
+       "params": {
+        "n": 4
+       },
+       "measured": {
+        "trades": 6146,
+        "trades_per_year": 2343.2426931106475,
+        "mean_net_brl": -1.9491051090139933,
+        "total_net_brl": -11979.200000000003,
+        "hit_rate": 0.48080052066384643,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1796.3,
+         -816.3,
+         -2794.9,
+         -1511.0,
+         -2055.1,
+         -637.9,
+         -519.5,
+         -1848.2
+        ],
+        "exit_reasons": {
+         "stop": 2784,
+         "target": 2604,
+         "time": 751,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 6146,
+        "mean_net_brl": -3.394890986007159,
+        "hit_rate": 0.4751057598438008
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1699|WIN|1m|n=4",
+       "tf": 1,
+       "params": {
+        "n": 4
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -2.031185897435898,
+        "total_net_brl": -12674.600000000002,
+        "hit_rate": 0.484775641025641,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -158.8,
+         -796.2,
+         -2300.2,
+         -1653.0,
+         -716.8,
+         -2767.0,
+         -3130.8,
+         -1151.8
+        ],
+        "exit_reasons": {
+         "stop": 3108,
+         "target": 2916,
+         "time": 216
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -3.450801282051282,
+        "hit_rate": 0.4825320512820513
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1699|WIN|5m|n=7",
+       "tf": 5,
+       "params": {
+        "n": 7
+       },
+       "measured": {
+        "trades": 5106,
+        "trades_per_year": 1946.7291231732777,
+        "mean_net_brl": -2.1987857422640036,
+        "total_net_brl": -11227.000000000002,
+        "hit_rate": 0.4751273012142577,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1480.6,
+         -527.7,
+         -1999.2,
+         -2437.0,
+         -1497.7,
+         -294.1,
+         -1280.3,
+         -1710.4
+        ],
+        "exit_reasons": {
+         "stop": 2268,
+         "target": 2072,
+         "time": 740,
+         "flatten": 26
+        }
+       },
+       "measured_p90": {
+        "trades": 5106,
+        "mean_net_brl": -3.6553074813944377,
+        "hit_rate": 0.4672933803368586
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1699|WIN|5m|n=10",
+       "tf": 5,
+       "params": {
+        "n": 10
+       },
+       "measured": {
+        "trades": 4030,
+        "trades_per_year": 1536.490083507307,
+        "mean_net_brl": -2.5829776674937968,
+        "total_net_brl": -10409.400000000001,
+        "hit_rate": 0.4682382133995037,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1466.3,
+         -384.6,
+         -1696.5,
+         -2184.1,
+         -1643.2,
+         -71.0,
+         -1396.0,
+         -1567.7
+        ],
+        "exit_reasons": {
+         "stop": 1785,
+         "target": 1579,
+         "time": 638,
+         "flatten": 28
+        }
+       },
+       "measured_p90": {
+        "trades": 4030,
+        "mean_net_brl": -4.047890818858561,
+        "hit_rate": 0.4588089330024814
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1700": {
+   "title": "Day-range midpoint cross follow",
+   "hypothesis": "Crossing the midpoint of the developing day range shifts which side holds the average; the next minutes tend to keep going a little in the new direction.",
+   "code_hash": "9fab3aba2ed9",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1700|WIN|1m|age_min=90",
+       "tf": 1,
+       "params": {
+        "age_min": 90
+       },
+       "measured": {
+        "trades": 3087,
+        "trades_per_year": 1176.9590292275575,
+        "mean_net_brl": -2.00715905409783,
+        "total_net_brl": -6196.1,
+        "hit_rate": 0.4800777453838678,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         145.7,
+         -1032.2,
+         -1203.5,
+         -466.1,
+         -1257.6,
+         -647.9,
+         -1151.5,
+         -583.0
+        ],
+        "exit_reasons": {
+         "stop": 1495,
+         "target": 1410,
+         "time": 176,
+         "flatten": 6
+        }
+       },
+       "measured_p90": {
+        "trades": 3087,
+        "mean_net_brl": -3.433106575963719,
+        "hit_rate": 0.4774862325882734
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1700|WIN|1m|age_min=30",
+       "tf": 1,
+       "params": {
+        "age_min": 30
+       },
+       "measured": {
+        "trades": 3873,
+        "trades_per_year": 1476.6317849686848,
+        "mean_net_brl": -2.4927188226181256,
+        "total_net_brl": -9654.300000000001,
+        "hit_rate": 0.4748257164988381,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         622.2,
+         -1760.6,
+         -1722.6,
+         -1274.0,
+         -1495.1,
+         -1313.8,
+         -870.3,
+         -1840.1
+        ],
+        "exit_reasons": {
+         "stop": 1901,
+         "target": 1724,
+         "time": 243,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 3873,
+        "mean_net_brl": -3.92563903950426,
+        "hit_rate": 0.47095274980635166
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1700|WIN|1m|age_min=60",
+       "tf": 1,
+       "params": {
+        "age_min": 60
+       },
+       "measured": {
+        "trades": 3647,
+        "trades_per_year": 1390.4663361169103,
+        "mean_net_brl": -2.5376199616122843,
+        "total_net_brl": -9254.7,
+        "hit_rate": 0.472717301891966,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -207.9,
+         -2055.3,
+         -1052.2,
+         -925.7,
+         -1446.9,
+         -1611.7,
+         -802.7,
+         -1152.3
+        ],
+        "exit_reasons": {
+         "stop": 1823,
+         "target": 1656,
+         "time": 163,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 3647,
+        "mean_net_brl": -3.965176857691253,
+        "hit_rate": 0.4705237181244859
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1700|WIN|5m|age_min=90",
+       "tf": 5,
+       "params": {
+        "age_min": 90
+       },
+       "measured": {
+        "trades": 2691,
+        "trades_per_year": 1025.9788622129436,
+        "mean_net_brl": -2.7677071720549984,
+        "total_net_brl": -7447.900000000001,
+        "hit_rate": 0.46711259754738016,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -496.9,
+         -1680.9,
+         -987.7,
+         -667.1,
+         -738.7,
+         -815.4,
+         -910.3,
+         -1150.9
+        ],
+        "exit_reasons": {
+         "stop": 1332,
+         "target": 1191,
+         "time": 165,
+         "flatten": 3
+        }
+       },
+       "measured_p90": {
+        "trades": 2691,
+        "mean_net_brl": -4.202155332590115,
+        "hit_rate": 0.463768115942029
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1700|WIN|5m|age_min=30",
+       "tf": 5,
+       "params": {
+        "age_min": 30
+       },
+       "measured": {
+        "trades": 3430,
+        "trades_per_year": 1307.732254697286,
+        "mean_net_brl": -2.950029154518951,
+        "total_net_brl": -10118.600000000002,
+        "hit_rate": 0.4644314868804665,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -67.8,
+         -1486.2,
+         -1802.2,
+         -853.0,
+         -1245.9,
+         -1890.5,
+         -1017.8,
+         -1755.2
+        ],
+        "exit_reasons": {
+         "stop": 1709,
+         "target": 1506,
+         "time": 213,
+         "flatten": 2
+        }
+       },
+       "measured_p90": {
+        "trades": 3430,
+        "mean_net_brl": -4.386588921282799,
+        "hit_rate": 0.4597667638483965
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1700|WIN|5m|age_min=60",
+       "tf": 5,
+       "params": {
+        "age_min": 60
+       },
+       "measured": {
+        "trades": 3171,
+        "trades_per_year": 1208.9851252609603,
+        "mean_net_brl": -2.9760012614317253,
+        "total_net_brl": -9436.900000000001,
+        "hit_rate": 0.4651529485966572,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -238.9,
+         -1725.3,
+         -1420.0,
+         -999.4,
+         -1143.9,
+         -1649.6,
+         -1035.3,
+         -1224.5
+        ],
+        "exit_reasons": {
+         "stop": 1603,
+         "target": 1411,
+         "time": 154,
+         "flatten": 3
+        }
+       },
+       "measured_p90": {
+        "trades": 3171,
+        "mean_net_brl": -4.409019236833807,
+        "hit_rate": 0.46231472721538946
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1701": {
+   "title": "Stochastic oversold exit fade",
+   "hypothesis": "When the price leaves the bottom (top) zone of its recent range, the stretched side has run out of sellers (buyers) and a small snap back follows.",
+   "code_hash": "28fc4af28944",
+   "markets": {
+    "WIN": {
+     "variants": 12,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1701|WIN|5m|win_min=60,lo=10",
+       "tf": 5,
+       "params": {
+        "win_min": 60,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 5616,
+        "trades_per_year": 2141.1732776617955,
+        "mean_net_brl": -1.2390669515669517,
+        "total_net_brl": -6958.6,
+        "hit_rate": 0.49537037037037035,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         46.8,
+         -1259.9,
+         -1176.9,
+         -466.0,
+         -421.7,
+         -1895.8,
+         -604.1,
+         -1181.0
+        ],
+        "exit_reasons": {
+         "stop": 2472,
+         "target": 2418,
+         "time": 713,
+         "flatten": 13
+        }
+       },
+       "measured_p90": {
+        "trades": 5616,
+        "mean_net_brl": -2.680733618233618,
+        "hit_rate": 0.49002849002849
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=60,lo=20",
+       "tf": 1,
+       "params": {
+        "win_min": 60,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.4249358974358974,
+        "total_net_brl": -8891.6,
+        "hit_rate": 0.4931089743589744,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -387.8,
+         189.9,
+         -2585.1,
+         169.4,
+         -3145.0,
+         -745.0,
+         -807.6,
+         -1580.4
+        ],
+        "exit_reasons": {
+         "stop": 2932,
+         "target": 2851,
+         "time": 457
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.850801282051282,
+        "hit_rate": 0.4895833333333333
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|5m|win_min=30,lo=10",
+       "tf": 5,
+       "params": {
+        "win_min": 30,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 6078,
+        "trades_per_year": 2317.3168058455117,
+        "mean_net_brl": -1.4979927607765715,
+        "total_net_brl": -9104.800000000001,
+        "hit_rate": 0.4909509707140507,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1269.3,
+         -1180.8,
+         -704.5,
+         -494.0,
+         -1431.6,
+         -1150.9,
+         -1511.6,
+         -1362.1
+        ],
+        "exit_reasons": {
+         "stop": 2735,
+         "target": 2634,
+         "time": 705,
+         "flatten": 4
+        }
+       },
+       "measured_p90": {
+        "trades": 6078,
+        "mean_net_brl": -2.937973017439947,
+        "hit_rate": 0.4837117472852912
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|5m|win_min=30,lo=20",
+       "tf": 5,
+       "params": {
+        "win_min": 30,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6239,
+        "trades_per_year": 2378.7001565762002,
+        "mean_net_brl": -1.5053534220227602,
+        "total_net_brl": -9391.900000000001,
+        "hit_rate": 0.4914249078377945,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -255.2,
+         -1347.2,
+         -1514.8,
+         -1989.4,
+         -1990.8,
+         34.1,
+         -519.2,
+         -1809.4
+        ],
+        "exit_reasons": {
+         "stop": 2883,
+         "target": 2772,
+         "time": 584
+        }
+       },
+       "measured_p90": {
+        "trades": 6239,
+        "mean_net_brl": -2.938772239140888,
+        "hit_rate": 0.48645616284661003
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=15,lo=10",
+       "tf": 1,
+       "params": {
+        "win_min": 15,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.5073717948717948,
+        "total_net_brl": -9406.0,
+        "hit_rate": 0.49038461538461536,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -1897.4,
+         -994.6,
+         -1801.2,
+         -7.6,
+         -1394.6,
+         795.2,
+         -1980.0,
+         -2125.8
+        ],
+        "exit_reasons": {
+         "stop": 3057,
+         "target": 2985,
+         "time": 198
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.920352564102564,
+        "hit_rate": 0.48862179487179486
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=30,lo=10",
+       "tf": 1,
+       "params": {
+        "win_min": 30,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.5511538461538463,
+        "total_net_brl": -9679.2,
+        "hit_rate": 0.4913461538461538,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1503.6,
+         -722.0,
+         -1102.2,
+         -1343.0,
+         -1557.0,
+         -433.0,
+         -1602.4,
+         -1416.0
+        ],
+        "exit_reasons": {
+         "stop": 3033,
+         "target": 2947,
+         "time": 260
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.9677884615384613,
+        "hit_rate": 0.4891025641025641
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|5m|win_min=15,lo=10",
+       "tf": 5,
+       "params": {
+        "win_min": 15,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 6181,
+        "trades_per_year": 2356.5868997912316,
+        "mean_net_brl": -1.554101278110338,
+        "total_net_brl": -9605.9,
+        "hit_rate": 0.4890794369843067,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1829.6,
+         -1276.2,
+         -486.6,
+         -1439.9,
+         -2183.6,
+         -780.6,
+         -176.4,
+         -1433.0
+        ],
+        "exit_reasons": {
+         "stop": 2807,
+         "target": 2701,
+         "time": 671,
+         "flatten": 2
+        }
+       },
+       "measured_p90": {
+        "trades": 6181,
+        "mean_net_brl": -2.9919106940624496,
+        "hit_rate": 0.4826079922342663
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=60,lo=10",
+       "tf": 1,
+       "params": {
+        "win_min": 60,
+        "lo": 10
+       },
+       "measured": {
+        "trades": 6236,
+        "trades_per_year": 2377.55636743215,
+        "mean_net_brl": -1.6068954457985891,
+        "total_net_brl": -10020.600000000002,
+        "hit_rate": 0.49021808851828097,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -570.6,
+         -1563.6,
+         -731.0,
+         -323.6,
+         -1601.4,
+         -2161.0,
+         -368.4,
+         -2701.0
+        ],
+        "exit_reasons": {
+         "stop": 2974,
+         "target": 2858,
+         "time": 404
+        }
+       },
+       "measured_p90": {
+        "trades": 6236,
+        "mean_net_brl": -3.031911481719051,
+        "hit_rate": 0.48765234124438744
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=30,lo=20",
+       "tf": 1,
+       "params": {
+        "win_min": 30,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.8116987179487185,
+        "total_net_brl": -11305.000000000004,
+        "hit_rate": 0.48653846153846153,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -2189.8,
+         -308.2,
+         -1612.8,
+         -2009.6,
+         -1793.0,
+         -678.0,
+         -1841.4,
+         -872.2
+        ],
+        "exit_reasons": {
+         "stop": 3070,
+         "target": 2925,
+         "time": 245
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -3.230448717948718,
+        "hit_rate": 0.4842948717948718
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|5m|win_min=60,lo=20",
+       "tf": 5,
+       "params": {
+        "win_min": 60,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6158,
+        "trades_per_year": 2347.8178496868477,
+        "mean_net_brl": -1.8294576161091263,
+        "total_net_brl": -11265.8,
+        "hit_rate": 0.4855472556024683,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -82.9,
+         -1147.7,
+         -2903.2,
+         -1277.8,
+         -2166.7,
+         -1025.0,
+         -789.4,
+         -1873.1
+        ],
+        "exit_reasons": {
+         "stop": 2765,
+         "target": 2579,
+         "time": 811,
+         "flatten": 3
+        }
+       },
+       "measured_p90": {
+        "trades": 6158,
+        "mean_net_brl": -3.278174732055862,
+        "hit_rate": 0.47888924975641445
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|5m|win_min=15,lo=20",
+       "tf": 5,
+       "params": {
+        "win_min": 15,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.9385576923076926,
+        "total_net_brl": -12096.600000000002,
+        "hit_rate": 0.48525641025641025,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1713.6,
+         -1258.0,
+         -730.2,
+         -1323.6,
+         -1306.6,
+         -1577.2,
+         -1610.0,
+         -2577.4
+        ],
+        "exit_reasons": {
+         "stop": 2978,
+         "target": 2796,
+         "time": 466
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -3.3697115384615386,
+        "hit_rate": 0.4794871794871795
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1701|WIN|1m|win_min=15,lo=20",
+       "tf": 1,
+       "params": {
+        "win_min": 15,
+        "lo": 20
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.9437500000000003,
+        "total_net_brl": -12129.000000000002,
+        "hit_rate": 0.48541666666666666,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1742.0,
+         -1302.2,
+         -896.0,
+         -662.2,
+         -1199.2,
+         -991.6,
+         -2637.8,
+         -2698.0
+        ],
+        "exit_reasons": {
+         "stop": 3107,
+         "target": 2940,
+         "time": 193
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -3.3610576923076922,
+        "hit_rate": 0.48365384615384616
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1703": {
+   "title": "Repeated extreme-close streak fade",
+   "hypothesis": "Several bars in a row closing at their extreme exhausts the aggressive side; the next minutes give back a little.",
+   "code_hash": "8e5d33d0ab1a",
+   "markets": {
+    "WIN": {
+     "variants": 12,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1703|WIN|5m|n=2,frac=0.9",
+       "tf": 5,
+       "params": {
+        "n": 2,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 1103,
+        "trades_per_year": 420.5331419624217,
+        "mean_net_brl": 0.562375339981868,
+        "total_net_brl": 620.3000000000003,
+        "hit_rate": 0.5231187669990934,
+        "positive_slices": 4,
+        "by_slice_brl": [
+         298.3,
+         -201.5,
+         413.0,
+         377.7,
+         -211.0,
+         26.0,
+         -31.7,
+         -50.5
+        ],
+        "exit_reasons": {
+         "target": 533,
+         "stop": 468,
+         "time": 100,
+         "flatten": 2
+        }
+       },
+       "measured_p90": {
+        "trades": 1103,
+        "mean_net_brl": -0.8476881233000907,
+        "hit_rate": 0.5167724388032638
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.5,
+       "fails": [
+        "trades_per_year",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|5m|n=3,frac=0.9",
+       "tf": 5,
+       "params": {
+        "n": 3,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 117,
+        "trades_per_year": 44.60777661795407,
+        "mean_net_brl": 0.45384615384615307,
+        "total_net_brl": 53.09999999999991,
+        "hit_rate": 0.5213675213675214,
+        "positive_slices": 4,
+        "by_slice_brl": [
+         56.0,
+         123.5,
+         -67.3,
+         -104.9,
+         -42.3,
+         27.5,
+         176.6,
+         -116.0
+        ],
+        "exit_reasons": {
+         "target": 58,
+         "stop": 52,
+         "time": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 117,
+        "mean_net_brl": -0.9487179487179487,
+        "hit_rate": 0.5213675213675214
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.3333333333333333,
+       "fails": [
+        "trades_per_year",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=3,frac=0.9",
+       "tf": 1,
+       "params": {
+        "n": 3,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 608,
+        "trades_per_year": 231.8079331941545,
+        "mean_net_brl": -0.12960526315789447,
+        "total_net_brl": -78.79999999999984,
+        "hit_rate": 0.5115131578947368,
+        "positive_slices": 5,
+        "by_slice_brl": [
+         5.7,
+         150.9,
+         486.0,
+         246.2,
+         -180.5,
+         2.4,
+         -187.0,
+         -602.5
+        ],
+        "exit_reasons": {
+         "target": 289,
+         "stop": 269,
+         "time": 50
+        }
+       },
+       "measured_p90": {
+        "trades": 608,
+        "mean_net_brl": -1.544407894736842,
+        "hit_rate": 0.506578947368421
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|5m|n=3,frac=0.8",
+       "tf": 5,
+       "params": {
+        "n": 3,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 859,
+        "trades_per_year": 327.5049582463466,
+        "mean_net_brl": -0.25762514551804433,
+        "total_net_brl": -221.30000000000007,
+        "hit_rate": 0.49825378346915017,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         -76.2,
+         325.6,
+         -74.3,
+         -275.6,
+         1.3,
+         -190.7,
+         342.4,
+         -273.8
+        ],
+        "exit_reasons": {
+         "target": 396,
+         "stop": 370,
+         "time": 92,
+         "flatten": 1
+        }
+       },
+       "measured_p90": {
+        "trades": 859,
+        "mean_net_brl": -1.681024447031432,
+        "hit_rate": 0.4959254947613504
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.3333333333333333,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|5m|n=2,frac=0.8",
+       "tf": 5,
+       "params": {
+        "n": 2,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 4074,
+        "trades_per_year": 1553.2656576200418,
+        "mean_net_brl": -0.564653902798233,
+        "total_net_brl": -2300.4000000000015,
+        "hit_rate": 0.5063819342169857,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -305.9,
+         -552.0,
+         201.8,
+         -410.8,
+         -59.5,
+         119.4,
+         -514.9,
+         -778.5
+        ],
+        "exit_reasons": {
+         "target": 1832,
+         "stop": 1771,
+         "time": 466,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 4074,
+        "mean_net_brl": -1.9948453608247423,
+        "hit_rate": 0.498772704958272
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.5,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=3,frac=0.8",
+       "tf": 1,
+       "params": {
+        "n": 3,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 3903,
+        "trades_per_year": 1488.0696764091858,
+        "mean_net_brl": -0.6973866256725599,
+        "total_net_brl": -2721.9000000000015,
+        "hit_rate": 0.5037150909556751,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -296.5,
+         -741.6,
+         -78.5,
+         341.6,
+         -314.1,
+         282.9,
+         -1207.8,
+         -707.9
+        ],
+        "exit_reasons": {
+         "target": 1770,
+         "stop": 1720,
+         "time": 399,
+         "flatten": 14
+        }
+       },
+       "measured_p90": {
+        "trades": 3903,
+        "mean_net_brl": -2.1252882398155264,
+        "hit_rate": 0.4973097617217525
+       },
+       "neighbours": 3,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=4,frac=0.8",
+       "tf": 1,
+       "params": {
+        "n": 4,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 909,
+        "trades_per_year": 346.56811064718164,
+        "mean_net_brl": -0.9952695269526954,
+        "total_net_brl": -904.7000000000002,
+        "hit_rate": 0.49834983498349833,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -197.9,
+         -22.6,
+         132.5,
+         -455.9,
+         -178.9,
+         218.5,
+         -359.6,
+         -40.8
+        ],
+        "exit_reasons": {
+         "target": 410,
+         "stop": 407,
+         "time": 89,
+         "flatten": 3
+        }
+       },
+       "measured_p90": {
+        "trades": 909,
+        "mean_net_brl": -2.424642464246425,
+        "hit_rate": 0.4884488448844885
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=2,frac=0.9",
+       "tf": 1,
+       "params": {
+        "n": 2,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 4772,
+        "trades_per_year": 1819.3872651356994,
+        "mean_net_brl": -1.0024308466051968,
+        "total_net_brl": -4783.5999999999985,
+        "hit_rate": 0.4974853310980721,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -680.6,
+         -849.3,
+         -1584.2,
+         319.5,
+         -308.6,
+         -693.7,
+         -11.0,
+         -975.7
+        ],
+        "exit_reasons": {
+         "stop": 2124,
+         "target": 2120,
+         "time": 508,
+         "flatten": 20
+        }
+       },
+       "measured_p90": {
+        "trades": 4772,
+        "mean_net_brl": -2.435875943000838,
+        "hit_rate": 0.4911986588432523
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=2,frac=0.8",
+       "tf": 1,
+       "params": {
+        "n": 2,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 6240,
+        "trades_per_year": 2379.0814196242172,
+        "mean_net_brl": -1.2762179487179488,
+        "total_net_brl": -7963.6,
+        "hit_rate": 0.49455128205128207,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -1584.2,
+         -1713.0,
+         -1663.2,
+         213.4,
+         -1693.2,
+         -667.0,
+         -772.4,
+         -84.0
+        ],
+        "exit_reasons": {
+         "stop": 2963,
+         "target": 2936,
+         "time": 341
+        }
+       },
+       "measured_p90": {
+        "trades": 6240,
+        "mean_net_brl": -2.6939102564102564,
+        "hit_rate": 0.49198717948717946
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|5m|n=4,frac=0.8",
+       "tf": 5,
+       "params": {
+        "n": 4,
+        "frac": 0.8
+       },
+       "measured": {
+        "trades": 171,
+        "trades_per_year": 65.19598121085595,
+        "mean_net_brl": -3.5865497076023383,
+        "total_net_brl": -613.2999999999998,
+        "hit_rate": 0.45614035087719296,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -8.9,
+         -89.0,
+         2.7,
+         190.5,
+         -13.0,
+         -228.6,
+         -87.2,
+         -379.8
+        ],
+        "exit_reasons": {
+         "stop": 82,
+         "target": 70,
+         "time": 19
+        }
+       },
+       "measured_p90": {
+        "trades": 171,
+        "mean_net_brl": -5.04093567251462,
+        "hit_rate": 0.4444444444444444
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|1m|n=4,frac=0.9",
+       "tf": 1,
+       "params": {
+        "n": 4,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 67,
+        "trades_per_year": 25.544624217118997,
+        "mean_net_brl": -4.052238805970148,
+        "total_net_brl": -271.49999999999994,
+        "hit_rate": 0.44776119402985076,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -31.3,
+         73.1,
+         67.5,
+         -69.2,
+         -96.1,
+         -6.6,
+         -96.1,
+         -112.8
+        ],
+        "exit_reasons": {
+         "stop": 36,
+         "target": 29,
+         "time": 2
+        }
+       },
+       "measured_p90": {
+        "trades": 67,
+        "mean_net_brl": -5.492537313432836,
+        "hit_rate": 0.44776119402985076
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1703|WIN|5m|n=4,frac=0.9",
+       "tf": 5,
+       "params": {
+        "n": 4,
+        "frac": 0.9
+       },
+       "measured": {
+        "trades": 9,
+        "trades_per_year": 3.431367432150313,
+        "mean_net_brl": -8.722222222222221,
+        "total_net_brl": -78.5,
+        "hit_rate": 0.3333333333333333,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         0.0,
+         -2.2,
+         0.0,
+         -31.3,
+         29.1,
+         -31.3,
+         -11.5,
+         -31.3
+        ],
+        "exit_reasons": {
+         "stop": 5,
+         "target": 3,
+         "time": 1
+        }
+       },
+       "measured_p90": {
+        "trades": 9,
+        "mean_net_brl": -10.222222222222221,
+        "hit_rate": 0.3333333333333333
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.5,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1704": {
+   "title": "Late-session VWAP pullback with the day",
+   "hypothesis": "In the last hour, a day that sits above (below) its open and dips to VWAP and closes back is held up by closing flows; ride a short bounce.",
+   "code_hash": "7a4e22a8a478",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1704|WIN|1m|window_min=90",
+       "tf": 1,
+       "params": {
+        "window_min": 90
+       },
+       "measured": {
+        "trades": 258,
+        "trades_per_year": 98.36586638830897,
+        "mean_net_brl": -0.5046511627906983,
+        "total_net_brl": -130.20000000000016,
+        "hit_rate": 0.5077519379844961,
+        "positive_slices": 4,
+        "by_slice_brl": [
+         -352.0,
+         -160.0,
+         -42.3,
+         4.6,
+         295.8,
+         104.4,
+         -15.1,
+         34.4
+        ],
+        "exit_reasons": {
+         "target": 108,
+         "stop": 104,
+         "time": 39,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 258,
+        "mean_net_brl": -1.9534883720930232,
+        "hit_rate": 0.49224806201550386
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1704|WIN|5m|window_min=90",
+       "tf": 5,
+       "params": {
+        "window_min": 90
+       },
+       "measured": {
+        "trades": 240,
+        "trades_per_year": 91.50313152400835,
+        "mean_net_brl": -0.9650000000000001,
+        "total_net_brl": -231.60000000000002,
+        "hit_rate": 0.5083333333333333,
+        "positive_slices": 5,
+        "by_slice_brl": [
+         -427.4,
+         -128.5,
+         16.2,
+         -58.7,
+         216.3,
+         93.0,
+         9.9,
+         47.6
+        ],
+        "exit_reasons": {
+         "target": 96,
+         "stop": 95,
+         "time": 44,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 240,
+        "mean_net_brl": -2.425,
+        "hit_rate": 0.4791666666666667
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1704|WIN|1m|window_min=45",
+       "tf": 1,
+       "params": {
+        "window_min": 45
+       },
+       "measured": {
+        "trades": 69,
+        "trades_per_year": 26.307150313152402,
+        "mean_net_brl": -2.746376811594203,
+        "total_net_brl": -189.5,
+        "hit_rate": 0.43478260869565216,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         -169.6,
+         -152.9,
+         -18.1,
+         110.4,
+         120.9,
+         -56.9,
+         27.2,
+         -50.5
+        ],
+        "exit_reasons": {
+         "stop": 24,
+         "target": 23,
+         "time": 14,
+         "flatten": 8
+        }
+       },
+       "measured_p90": {
+        "trades": 69,
+        "mean_net_brl": -4.246376811594203,
+        "hit_rate": 0.43478260869565216
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1704|WIN|1m|window_min=60",
+       "tf": 1,
+       "params": {
+        "window_min": 60
+       },
+       "measured": {
+        "trades": 121,
+        "trades_per_year": 46.132828810020875,
+        "mean_net_brl": -3.1330578512396694,
+        "total_net_brl": -379.1,
+        "hit_rate": 0.4214876033057851,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         -201.2,
+         -399.9,
+         -64.2,
+         86.3,
+         231.4,
+         41.1,
+         -6.3,
+         -66.3
+        ],
+        "exit_reasons": {
+         "stop": 48,
+         "target": 43,
+         "time": 23,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 121,
+        "mean_net_brl": -4.619834710743802,
+        "hit_rate": 0.4132231404958678
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1704|WIN|5m|window_min=45",
+       "tf": 5,
+       "params": {
+        "window_min": 45
+       },
+       "measured": {
+        "trades": 66,
+        "trades_per_year": 25.1633611691023,
+        "mean_net_brl": -4.82121212121212,
+        "total_net_brl": -318.19999999999993,
+        "hit_rate": 0.45454545454545453,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -162.4,
+         -71.5,
+         -92.7,
+         57.1,
+         37.5,
+         -61.9,
+         -2.5,
+         -21.8
+        ],
+        "exit_reasons": {
+         "stop": 27,
+         "target": 19,
+         "time": 15,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 66,
+        "mean_net_brl": -6.348484848484849,
+        "hit_rate": 0.42424242424242425
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1704|WIN|5m|window_min=60",
+       "tf": 5,
+       "params": {
+        "window_min": 60
+       },
+       "measured": {
+        "trades": 111,
+        "trades_per_year": 42.320198329853866,
+        "mean_net_brl": -5.366666666666665,
+        "total_net_brl": -595.6999999999998,
+        "hit_rate": 0.43243243243243246,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         -218.4,
+         -310.2,
+         5.2,
+         -109.3,
+         174.4,
+         15.7,
+         -54.8,
+         -98.3
+        ],
+        "exit_reasons": {
+         "stop": 48,
+         "target": 34,
+         "time": 24,
+         "flatten": 5
+        }
+       },
+       "measured_p90": {
+        "trades": 111,
+        "mean_net_brl": -6.882882882882883,
+        "hit_rate": 0.3963963963963964
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1705": {
+   "title": "High-volume wide-bar climax fade",
+   "hypothesis": "A wide bar on very heavy volume for the minute of day often ends a push (stops and market orders spent); the price snaps back part of the bar.",
+   "code_hash": "270ce23c289a",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1705|WIN|1m|vol_k=2.0",
+       "tf": 1,
+       "params": {
+        "vol_k": 2.0
+       },
+       "measured": {
+        "trades": 6023,
+        "trades_per_year": 2296.347338204593,
+        "mean_net_brl": -0.797625767889756,
+        "total_net_brl": -4804.1,
+        "hit_rate": 0.5030715590237423,
+        "positive_slices": 3,
+        "by_slice_brl": [
+         71.8,
+         -620.9,
+         151.4,
+         -767.5,
+         -320.0,
+         -842.6,
+         -2850.0,
+         373.7
+        ],
+        "exit_reasons": {
+         "target": 2742,
+         "stop": 2702,
+         "time": 568,
+         "flatten": 11
+        }
+       },
+       "measured_p90": {
+        "trades": 6023,
+        "mean_net_brl": -2.2244728540594387,
+        "hit_rate": 0.49726050141125683
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1705|WIN|5m|vol_k=2.0",
+       "tf": 5,
+       "params": {
+        "vol_k": 2.0
+       },
+       "measured": {
+        "trades": 1116,
+        "trades_per_year": 425.48956158663884,
+        "mean_net_brl": -1.029032258064516,
+        "total_net_brl": -1148.3999999999999,
+        "hit_rate": 0.5026881720430108,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         368.2,
+         -222.1,
+         -317.4,
+         -362.0,
+         -107.8,
+         -316.8,
+         -451.7,
+         261.2
+        ],
+        "exit_reasons": {
+         "target": 511,
+         "stop": 510,
+         "time": 94,
+         "flatten": 1
+        }
+       },
+       "measured_p90": {
+        "trades": 1116,
+        "mean_net_brl": -2.454301075268817,
+        "hit_rate": 0.49551971326164873
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1705|WIN|1m|vol_k=4.0",
+       "tf": 1,
+       "params": {
+        "vol_k": 4.0
+       },
+       "measured": {
+        "trades": 1444,
+        "trades_per_year": 550.5438413361169,
+        "mean_net_brl": -1.2108033240997231,
+        "total_net_brl": -1748.4000000000003,
+        "hit_rate": 0.4986149584487535,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -326.3,
+         -116.9,
+         -502.5,
+         655.5,
+         126.2,
+         -586.3,
+         -974.0,
+         -24.1
+        ],
+        "exit_reasons": {
+         "stop": 644,
+         "target": 632,
+         "time": 145,
+         "flatten": 23
+        }
+       },
+       "measured_p90": {
+        "trades": 1444,
+        "mean_net_brl": -2.6481994459833795,
+        "hit_rate": 0.49238227146814406
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1705|WIN|1m|vol_k=3.0",
+       "tf": 1,
+       "params": {
+        "vol_k": 3.0
+       },
+       "measured": {
+        "trades": 3535,
+        "trades_per_year": 1347.7648747390397,
+        "mean_net_brl": -1.874823196605375,
+        "total_net_brl": -6627.500000000001,
+        "hit_rate": 0.4857142857142857,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -855.5,
+         -1299.1,
+         -696.6,
+         1236.1,
+         -845.4,
+         -836.6,
+         -1870.9,
+         -1459.5
+        ],
+        "exit_reasons": {
+         "stop": 1607,
+         "target": 1505,
+         "time": 392,
+         "flatten": 31
+        }
+       },
+       "measured_p90": {
+        "trades": 3535,
+        "mean_net_brl": -3.3193776520509193,
+        "hit_rate": 0.4775106082036775
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1705|WIN|5m|vol_k=3.0",
+       "tf": 5,
+       "params": {
+        "vol_k": 3.0
+       },
+       "measured": {
+        "trades": 192,
+        "trades_per_year": 73.20250521920669,
+        "mean_net_brl": -2.4822916666666672,
+        "total_net_brl": -476.6000000000001,
+        "hit_rate": 0.484375,
+        "positive_slices": 4,
+        "by_slice_brl": [
+         79.6,
+         -111.5,
+         11.5,
+         -203.2,
+         0.5,
+         -165.7,
+         -303.2,
+         215.4
+        ],
+        "exit_reasons": {
+         "stop": 95,
+         "target": 85,
+         "time": 12
+        }
+       },
+       "measured_p90": {
+        "trades": 192,
+        "mean_net_brl": -3.9166666666666665,
+        "hit_rate": 0.4791666666666667
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1705|WIN|5m|vol_k=4.0",
+       "tf": 5,
+       "params": {
+        "vol_k": 4.0
+       },
+       "measured": {
+        "trades": 40,
+        "trades_per_year": 15.250521920668058,
+        "mean_net_brl": -7.140000000000001,
+        "total_net_brl": -285.6,
+        "hit_rate": 0.4,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -6.6,
+         -31.3,
+         -35.7,
+         29.1,
+         -35.7,
+         -33.5,
+         -223.5,
+         51.6
+        ],
+        "exit_reasons": {
+         "stop": 24,
+         "target": 16
+        }
+       },
+       "measured_p90": {
+        "trades": 40,
+        "mean_net_brl": -8.6,
+        "hit_rate": 0.4
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1706": {
+   "title": "Outside-bar close follow",
+   "hypothesis": "A bar that engulfs the previous bar's range and closes in the top (bottom) quarter shows the last aggressor won; short continuation follows.",
+   "code_hash": "1bc97d340177",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1706|WIN|1m|range_k=2.0",
+       "tf": 1,
+       "params": {
+        "range_k": 2.0
+       },
+       "measured": {
+        "trades": 1152,
+        "trades_per_year": 439.2150313152401,
+        "mean_net_brl": -1.4232638888888889,
+        "total_net_brl": -1639.6,
+        "hit_rate": 0.4939236111111111,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -302.8,
+         78.3,
+         -175.1,
+         -239.2,
+         -578.9,
+         -621.7,
+         272.4,
+         -72.6
+        ],
+        "exit_reasons": {
+         "stop": 514,
+         "target": 495,
+         "time": 133,
+         "flatten": 10
+        }
+       },
+       "measured_p90": {
+        "trades": 1152,
+        "mean_net_brl": -2.865451388888889,
+        "hit_rate": 0.4861111111111111
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1706|WIN|1m|range_k=1.0",
+       "tf": 1,
+       "params": {
+        "range_k": 1.0
+       },
+       "measured": {
+        "trades": 6114,
+        "trades_per_year": 2331.042275574113,
+        "mean_net_brl": -2.8671246319921497,
+        "total_net_brl": -17529.600000000002,
+        "hit_rate": 0.46876022244030097,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -2119.4,
+         -1204.5,
+         -2663.1,
+         -2767.8,
+         -3493.7,
+         -2104.3,
+         -2227.7,
+         -949.1
+        ],
+        "exit_reasons": {
+         "stop": 2933,
+         "target": 2559,
+         "time": 615,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 6114,
+        "mean_net_brl": -4.315996074582924,
+        "hit_rate": 0.4628720968269545
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1706|WIN|5m|range_k=1.0",
+       "tf": 5,
+       "params": {
+        "range_k": 1.0
+       },
+       "measured": {
+        "trades": 1807,
+        "trades_per_year": 688.9423277661796,
+        "mean_net_brl": -3.1702822357498617,
+        "total_net_brl": -5728.7,
+        "hit_rate": 0.4565578306585501,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -224.8,
+         -1281.4,
+         -1712.8,
+         -878.9,
+         -455.0,
+         -169.3,
+         -648.3,
+         -358.2
+        ],
+        "exit_reasons": {
+         "stop": 825,
+         "target": 711,
+         "time": 265,
+         "flatten": 6
+        }
+       },
+       "measured_p90": {
+        "trades": 1807,
+        "mean_net_brl": -4.634200332042059,
+        "hit_rate": 0.448256779192031
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1706|WIN|1m|range_k=1.5",
+       "tf": 1,
+       "params": {
+        "range_k": 1.5
+       },
+       "measured": {
+        "trades": 3582,
+        "trades_per_year": 1365.6842379958246,
+        "mean_net_brl": -3.1782244556113906,
+        "total_net_brl": -11384.400000000001,
+        "hit_rate": 0.46454494695700727,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1136.7,
+         -1852.3,
+         -1186.4,
+         -1163.8,
+         -2614.7,
+         -1677.9,
+         -1089.7,
+         -662.9
+        ],
+        "exit_reasons": {
+         "stop": 1701,
+         "target": 1443,
+         "time": 416,
+         "flatten": 22
+        }
+       },
+       "measured_p90": {
+        "trades": 3582,
+        "mean_net_brl": -4.636515912897822,
+        "hit_rate": 0.4567280848687884
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1706|WIN|5m|range_k=1.5",
+       "tf": 5,
+       "params": {
+        "range_k": 1.5
+       },
+       "measured": {
+        "trades": 548,
+        "trades_per_year": 208.93215031315242,
+        "mean_net_brl": -4.178832116788321,
+        "total_net_brl": -2290.0,
+        "hit_rate": 0.4343065693430657,
+        "positive_slices": 2,
+        "by_slice_brl": [
+         -251.2,
+         -346.1,
+         -472.5,
+         -786.1,
+         -348.3,
+         88.3,
+         -227.7,
+         53.6
+        ],
+        "exit_reasons": {
+         "stop": 257,
+         "target": 211,
+         "time": 77,
+         "flatten": 3
+        }
+       },
+       "measured_p90": {
+        "trades": 548,
+        "mean_net_brl": -5.647810218978102,
+        "hit_rate": 0.4324817518248175
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1706|WIN|5m|range_k=2.0",
+       "tf": 5,
+       "params": {
+        "range_k": 2.0
+       },
+       "measured": {
+        "trades": 126,
+        "trades_per_year": 48.03914405010438,
+        "mean_net_brl": -4.363492063492063,
+        "total_net_brl": -549.8,
+        "hit_rate": 0.42063492063492064,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -141.3,
+         -117.9,
+         -157.4,
+         -73.6,
+         -3.0,
+         18.1,
+         -42.1,
+         -32.6
+        ],
+        "exit_reasons": {
+         "stop": 60,
+         "target": 50,
+         "time": 15,
+         "flatten": 1
+        }
+       },
+       "measured_p90": {
+        "trades": 126,
+        "mean_net_brl": -5.825396825396825,
+        "hit_rate": 0.42063492063492064
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  },
+  "E-1707": {
+   "title": "Exact-tie extreme rejection",
+   "hypothesis": "When a bar prints exactly the same low (high) as the lowest (highest) of the last n bars and closes back in the opposite direction, resting orders at that tick held; buy (sell) the bounce.",
+   "code_hash": "b05749f9df08",
+   "markets": {
+    "WIN": {
+     "variants": 6,
+     "passed_screen": 0,
+     "selected": null,
+     "rows": [
+      {
+       "variant": "E-1707|WIN|1m|lookback_min=30",
+       "tf": 1,
+       "params": {
+        "lookback_min": 30
+       },
+       "measured": {
+        "trades": 3300,
+        "trades_per_year": 1258.1680584551148,
+        "mean_net_brl": -1.4079393939393943,
+        "total_net_brl": -4646.200000000001,
+        "hit_rate": 0.49272727272727274,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1149.5,
+         -93.9,
+         -279.4,
+         -901.5,
+         -691.3,
+         -192.3,
+         -487.8,
+         -850.5
+        ],
+        "exit_reasons": {
+         "stop": 1390,
+         "target": 1342,
+         "time": 544,
+         "flatten": 24
+        }
+       },
+       "measured_p90": {
+        "trades": 3300,
+        "mean_net_brl": -2.863939393939394,
+        "hit_rate": 0.4796969696969697
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1707|WIN|5m|lookback_min=30",
+       "tf": 5,
+       "params": {
+        "lookback_min": 30
+       },
+       "measured": {
+        "trades": 851,
+        "trades_per_year": 324.45485386221293,
+        "mean_net_brl": -1.5063454759106933,
+        "total_net_brl": -1281.9,
+        "hit_rate": 0.4770857814336075,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -46.0,
+         -223.0,
+         -153.9,
+         125.4,
+         -139.1,
+         -380.8,
+         -215.9,
+         -248.6
+        ],
+        "exit_reasons": {
+         "stop": 343,
+         "target": 336,
+         "time": 165,
+         "flatten": 7
+        }
+       },
+       "measured_p90": {
+        "trades": 851,
+        "mean_net_brl": -2.9694477085781434,
+        "hit_rate": 0.4712103407755582
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1707|WIN|1m|lookback_min=20",
+       "tf": 1,
+       "params": {
+        "lookback_min": 20
+       },
+       "measured": {
+        "trades": 4089,
+        "trades_per_year": 1558.9846033402923,
+        "mean_net_brl": -1.6505013450721453,
+        "total_net_brl": -6748.900000000002,
+        "hit_rate": 0.48691611640988014,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -1018.1,
+         -1109.2,
+         -845.2,
+         -1071.3,
+         -399.7,
+         -215.6,
+         -971.5,
+         -1118.3
+        ],
+        "exit_reasons": {
+         "stop": 1745,
+         "target": 1667,
+         "time": 648,
+         "flatten": 29
+        }
+       },
+       "measured_p90": {
+        "trades": 4089,
+        "mean_net_brl": -3.1058938615798484,
+        "hit_rate": 0.4759109806798728
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1707|WIN|5m|lookback_min=10",
+       "tf": 5,
+       "params": {
+        "lookback_min": 10
+       },
+       "measured": {
+        "trades": 1579,
+        "trades_per_year": 602.0143528183717,
+        "mean_net_brl": -1.6765674477517418,
+        "total_net_brl": -2647.3,
+        "hit_rate": 0.47688410386320457,
+        "positive_slices": 1,
+        "by_slice_brl": [
+         -184.9,
+         -46.2,
+         -139.6,
+         -642.8,
+         159.1,
+         -1063.8,
+         -528.2,
+         -200.9
+        ],
+        "exit_reasons": {
+         "stop": 649,
+         "target": 626,
+         "time": 292,
+         "flatten": 12
+        }
+       },
+       "measured_p90": {
+        "trades": 1579,
+        "mean_net_brl": -3.1386953768207726,
+        "hit_rate": 0.46928435718809375
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1707|WIN|5m|lookback_min=20",
+       "tf": 5,
+       "params": {
+        "lookback_min": 20
+       },
+       "measured": {
+        "trades": 1082,
+        "trades_per_year": 412.526617954071,
+        "mean_net_brl": -1.7449168207024026,
+        "total_net_brl": -1887.9999999999995,
+        "hit_rate": 0.47412199630314233,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -125.2,
+         -144.4,
+         -101.2,
+         -173.7,
+         -50.2,
+         -763.5,
+         -312.6,
+         -217.2
+        ],
+        "exit_reasons": {
+         "stop": 444,
+         "target": 424,
+         "time": 205,
+         "flatten": 9
+        }
+       },
+       "measured_p90": {
+        "trades": 1082,
+        "mean_net_brl": -3.209796672828096,
+        "hit_rate": 0.466728280961183
+       },
+       "neighbours": 2,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "trades_per_year",
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      },
+      {
+       "variant": "E-1707|WIN|1m|lookback_min=10",
+       "tf": 1,
+       "params": {
+        "lookback_min": 10
+       },
+       "measured": {
+        "trades": 5301,
+        "trades_per_year": 2021.0754175365346,
+        "mean_net_brl": -1.901018675721562,
+        "total_net_brl": -10077.3,
+        "hit_rate": 0.48273910582908885,
+        "positive_slices": 0,
+        "by_slice_brl": [
+         -666.3,
+         -1798.2,
+         -1481.2,
+         -1395.5,
+         -1282.8,
+         -1080.3,
+         -1470.7,
+         -902.3
+        ],
+        "exit_reasons": {
+         "stop": 2310,
+         "target": 2165,
+         "time": 800,
+         "flatten": 26
+        }
+       },
+       "measured_p90": {
+        "trades": 5301,
+        "mean_net_brl": -3.355970571590266,
+        "hit_rate": 0.47387285417845687
+       },
+       "neighbours": 1,
+       "positive_neighbour_share": 0.0,
+       "fails": [
+        "mean_net_measured",
+        "positive_slices",
+        "plateau"
+       ],
+       "passed_screen": false
+      }
+     ]
+    }
+   }
+  }
+ },
+ "selected": [],
+ "conveyor_trials_so_far": 23766
+}
