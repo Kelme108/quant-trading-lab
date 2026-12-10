@@ -41,12 +41,9 @@ case "${1:-}" in
     for f in live/config/demo-*.json; do n="$(basename "$f" .json)"; running "$n" && s="rodando" || s="parado"; grep -qs "\"$n\"" live/retirados.json && s="retirado"; printf '  %-8s %s\n' "$s" "$n"; done ;;
   --all)
     [ -f live/STOP ] && echo "AVISO: live/STOP existe; os robôs vão zerar e não operar até você apagá-lo."
-    # owner 2026-11-30: "tudo que é mini dollar pode ser desligado, vamos focar em mini indice": --all skips WDO
-    # (one by name still starts it)
-    for f in live/config/demo-b3-*.json live/config/demo-2k-*.json; do
+    # owner 2026-12-10: the R$ 2,000 section was removed; --all starts every live/config/demo-b3-*.json that is not retired
+    for f in live/config/demo-b3-*.json; do
       [ -f "$f" ] || continue
-      # owner 2026-12-08: WDO is back on in the main demo section only; it stays off in the 2k section
-      case "$f" in live/config/demo-2k-*-wdo.json) echo "  pulado      $(basename "$f" .json) (WDO desligado)"; continue ;; esac
       start_one "$(basename "$f" .json)"; sleep 2
     done ;;
   *) start_one "$1" "${2:-}" ;;

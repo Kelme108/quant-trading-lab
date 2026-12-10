@@ -9,7 +9,7 @@
 
 const DB = { data: null, at: 0, loading: false, error: null, sig: '', sel: null, tf: '1m', view: null, els: {}, sec: 'main' };
 /* two sections share this page code (owner 2026-11-30): the main demo and the R$ 2,000 WIN-only one */
-const DB_SEC = { main: { api: '/api/demo-b3', route: 'b3-demo' }, '2k': { api: '/api/demo-2k', route: 'b3-demo-2k' } };
+const DB_SEC = { main: { api: '/api/demo-b3', route: 'b3-demo' } };
 const dbRoboId = (i) => String(i.id).replace(/^(demo|live)-(b3|2k)-/, '').toUpperCase();
 const DB_TF = { '1m': 60, '5m': 300, '15m': 900 };
 function dbLoad(force) {
@@ -293,7 +293,6 @@ function dbItem(it) {
 function pageDemoB3(sec) {
   sec = sec || 'main';
   if (DB.sec !== sec) { DB.sec = sec; DB.data = null; DB.error = null; DB.sig = ''; DB.sel = null; DB.mk = null; DB.at = 0; }
-  if (sec === '2k') return pageDemo2k();
   dbDrop();
   DB.els = {};
   const head = rxHeader('B3: WIN e WDO', 'Demonstração ao vivo na conta demo da Clear', 'Os robôs rodam a regra da pesquisa, sem mudar nada, com preço real e dinheiro fictício, no mini índice e no mini dólar. Serve para ver ao vivo como ela se comporta. Não é evidência de lucro: a pesquisa continua validando regras à parte, e só uma aprovada na validação e no teste final pode ir para dinheiro real.');
@@ -319,39 +318,3 @@ const DB_STYLE = `.db-strip{display:grid;grid-template-columns:repeat(auto-fit,m
 .db-k{font-size:11px;color:var(--ink2);white-space:nowrap}.db-v{font-size:13px;font-weight:600}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}`;
 (() => { const st = document.createElement('style'); st.textContent = DB_STYLE; document.head.append(st); })();
-
-/* ==================== the R$ 2,000 section (owner 2026-11-30) ====================
-   "mais uma seção da demo ... o saldo total da conta deve ser de 2000, só vai rodar mini indice ... take profit de 30 a 40
-   reais e o stop loss de 50 a 60 reais". Same XP demo account as the main section; the balance is the section's own:
-   the starting R$ 2,000 plus every closed trade of its robots plus what is open now. */
-function pageDemo2k() {
-  dbDrop();
-  DB.els = {};
-  const sec = (DB.data && DB.data.section) || {};
-  /* owner 2026-12-01: "tem que ter uma seção separada para o doll, e nao pode misturar os dois": each contract is its own
-     section with its own R$ 2,000 balance, exactly like the main demo's WIN and WDO tabs */
-  const startOf = (m) => { const v = sec.saldo_inicial_brl; return ok(v) ? v : (v && ok(v[m]) ? v[m] : 2000); };
-  const start = 2000;
-  const head = rxHeader('B3: WIN e WDO', 'Demo R$ 2.000 (alvo e stop fixos)', `Segunda seção da demo, com uma parte para o mini índice e outra, separada, para o mini dólar (desde 01/12). Cada parte roda as mesmas estratégias de WIN da demo principal e tem o seu próprio saldo; uma não entra na conta da outra. Cada entrada sai com alvo de R$ ${nf0.format(sec.take_profit_brl || 35)} e stop de R$ ${nf0.format(sec.stop_brl || 55)} por contrato, sem stop móvel. O saldo de cada parte começa em R$ ${nf2.format(start)} e soma só o resultado fechado e o aberto dos robôs daquele ativo. A conta demo da XP é a mesma da seção principal. Demonstração, não é evidência.`);
-  if (!LIVE) return h('div', { class: 'rx rx-stack' }, head, card('Demonstração', null, notAvailable('Demonstração ao vivo', 'o snapshot estático não lê os robôs. Abra o painel com python -m lab.dashboard serve.')));
-  dbLoad(false);
-  if (!DB.data) return h('div', { class: 'rx rx-stack' }, head, DB.error ? emptyState('Não foi possível ler a seção.', DB.error) : loadingState('Lendo os robôs da seção R$ 2.000…'));
-  const all = (DB.data.items || []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
-  if (!all.length) return h('div', { class: 'rx rx-stack' }, head, emptyState('Nenhum robô nesta seção.', 'Os arquivos ficam em live/config/demo-2k-*.json.'));
-  const live = all.filter((i) => !i.retired);
-  const count = (m) => live.filter((i) => i.market === m).length;
-  if (!DB.mk || !count(DB.mk)) DB.mk = count('WIN') ? 'WIN' : 'WDO';
-  const mkAll = all.filter((i) => i.market === DB.mk), gone = mkAll.filter((i) => i.retired), items = mkAll.filter((i) => !i.retired);
-  if (!DB.sel || !mkAll.some((i) => i.id === DB.sel)) DB.sel = (items[0] || mkAll[0]).id;
-  const st = items.filter((i) => !i.error).map(dbStats), start0 = startOf(DB.mk);
-  const closed = st.reduce((a, s) => a + s.pnl, 0) + dbGoneSum(gone);
-  const open = items.reduce((a, i) => { const p = dbPosition(i); return a + (p && ok(p.open_result_brl) ? p.open_result_brl : 0); }, 0);
-  const tabs = segmented('Ativo', 'db2k-mk', DB.mk, [['WIN', `WIN · mini índice (${count('WIN')})`], ['WDO', `WDO · mini dólar (${count('WDO')})`]], (v) => { DB.mk = v; DB.sel = null; render(); });
-  const bal = start0 + closed + open;
-  const balance = h('div', { class: 'kpis' },
-    kpi('Saldo inicial', 'R$ ' + nf2.format(start0), (() => { const d = sec.inicio && (typeof sec.inicio === 'string' ? sec.inicio : sec.inicio[DB.mk]); return d ? 'desde ' + d.split('-').reverse().join('/') : ''; })()),
-    kpi('Saldo agora', h('span', { class: tone(bal - start0) }, 'R$ ' + nf2.format(bal)), h('span', { class: tone(bal - start0) }, dbBrl(bal - start0)), ' no total'),
-    kpi('Resultado fechado', h('span', { class: tone(closed) }, dbBrl(closed)), `só as operações encerradas do ${DB.mk}`),
-    kpi('Resultado aberto', h('span', { class: tone(open) }, dbBrl(open)), 'posições abertas agora'));
-  return h('div', { class: 'rx rx-stack' }, head, tabs, card(`Saldo da parte ${DB.mk === 'WDO' ? 'mini dólar (WDO)' : 'mini índice (WIN)'}`, null, balance), dbOpen(mkAll), dbOverview(items, DB.mk, gone), dbStrip(items), dbItem(mkAll.find((i) => i.id === DB.sel)), dbRetired(gone, DB.mk));
-}
