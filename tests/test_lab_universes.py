@@ -68,7 +68,7 @@ def test_the_chart_payload_has_the_crypto_shape_and_refuses_the_final_test(lane,
 
 def test_the_page_assets_route_every_universe():
     js = (U.ROOT / "lab" / "dashboard_assets" / "universes.js").read_text(encoding="utf-8")
-    for uid in U.UNIVERSES:
-        assert f"{uid}:" in js            # UX_META has an entry for every server universe
+    # owner 2026-12-10: the portal shows only B3 (no crypto, no proxies); the server still builds the proxies universe
+    assert "b3:" in js and "proxies:" not in js
     from lab import dashboard
     assert set(dashboard.UNIVERSE_IDS) == set(U.UNIVERSES)

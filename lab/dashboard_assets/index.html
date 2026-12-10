@@ -1959,7 +1959,7 @@ function overview() {
 const openItems = () => (state.attention || []).filter((a) => !a.resolved);
 const criticalItems = () => (state.attention || []).filter((a) => a.level === 'critical' && !a.resolved);
 const ROUTE_OF = { 'sec-seguranca': '#/overview', 'sec-hipoteses': '#/experiments', 'sec-agentes': '#/research', 'sec-ciclos': '#/data?at=sec-ciclos', 'sec-dados': '#/data?at=sec-dados', ix: '#/indices' };
-const routeOfAttention = (a) => (linkOf(a).match(/^#\/(\w+)/) || [0, 'overview'])[1];
+const routeOfAttention = (a) => (linkOf(a).match(/^#\/(\w+)/) || [0, 'b3-demo'])[1];
 const hl = (v) => '&hl=' + encodeURIComponent(v);
 const linkOf = (a) => a.kind === 'failed_experiments' ? '#/experiments?exec=failed'
   : (a.kind === 'stale_data' || a.kind === 'data_error') ? `#/data?at=sec-dados${hl(a.pair + ':' + a.timeframe)}`
@@ -2705,11 +2705,6 @@ costChartFor = guard(costChartFor, 'Retorno por cenário de custo'); drawdownCha
 
 /* ==================== shell, router and render loop ==================== */
 const ROUTES = [
-  { id: 'overview', group: 'Cripto', title: 'Início', ctx: 'Cripto: o projeto em uma frase, números-chave, funil e onde cada estratégia funciona', page: uxCrypto('overview', () => pageInicio()) },
-  { id: 'leaderboard', group: 'Cripto', title: 'Ranking', ctx: 'Cripto: todas as estratégias testadas, aprovadas ou não, com filtros e visões prontas', page: uxCrypto('leaderboard', () => pageRanking()) },
-  { id: 'trades', group: 'Cripto', title: 'Operações', ctx: 'Cripto: todas as operações dos backtests, filtre, agrupe e veja quando funcionam', page: uxCrypto('trades', () => pageOperacoes()) },
-  { id: 'compare', group: 'Cripto', title: 'Comparar', ctx: 'Cripto: até quatro estratégias lado a lado', page: uxCrypto('compare', () => pageComparar()) },
-  { id: 'strategy', hidden: true, title: 'Estratégia', ctx: 'Relatório de uma estratégia: provas, curva, queda, mês a mês, horários e regra', page: uxCrypto('strategy', (r) => pageEstrategia(r.arg)) },
   ...uxRoutes(),
   { id: 'indices', group: 'B3: WIN e WDO', title: 'Programa de agentes', ctx: 'Day trade em índices: conclusão, funil, programa de agentes e avisos', page: () => pageIndices() },
   { id: 'b3-live', group: 'B3: WIN e WDO', title: 'Ao vivo (conta real)', ctx: 'Robôs da conta real da Clear, com botões para fechar posição e pausar entradas', page: () => pageRealB3() },
@@ -2717,22 +2712,13 @@ const ROUTES = [
   { id: 'b3-demo-2k', group: 'B3: WIN e WDO', title: 'Demo R$ 2.000', ctx: 'Segunda seção da demo: mini índice e mini dólar, as mesmas estratégias com alvo de R$ 35 e stop de R$ 55, saldo próprio de R$ 2.000', page: () => pageDemoB3('2k') },
   { id: 'b3-esteira', group: 'B3: WIN e WDO', title: 'Esteira', ctx: 'Esteira de estratégias: ciclos, gasto da noite, triagem, melhores saídas (stop e alvo) e o portão', page: () => pageEsteira() },
   { id: 'indices-ciclos', group: 'B3: WIN e WDO', title: 'Ciclos dos agentes', ctx: 'O que cada ciclo de agentes fez, quanto custou e os erros', page: () => pageIndicesCiclos() },
-  { id: 'indices-placar', group: 'Substitutos', title: 'Placar das regras', ctx: 'Todas as combinações regra × mercado, por etapa, com filtros', page: () => pageIndicesPlacar() },
-  { id: 'indices-mercados', group: 'Substitutos', title: 'Mercados e medições', ctx: 'Custos, escopo, qualidade dos dados, tamanho do movimento e eventos', page: () => pageIndicesMercados() },
-  { id: 'dryrun', group: 'Cripto', title: 'Dry-run', ctx: 'O que cada estratégia em dry-run já fez: trades, lucro, veredito, posições abertas e qualidade de execução', page: () => pageDryrunLive() },
-  { id: 'aovivo', group: 'Cripto', title: 'Ao vivo', ctx: 'Gráfico em tempo real de cada ativo com as entradas e saídas dos robôs em dry-run', page: (r) => pageAoVivo(r) },
   { id: 'data', group: 'Laboratório', title: 'Sistema', ctx: 'Saúde do ambiente: bot, dados, banco, ciclos e alertas', page: () => pageSystem() },
   { id: 'research', group: 'Laboratório', title: 'Pesquisa com IA', ctx: 'Agentes, pipeline e relatórios dos revisores', page: () => pageResearch() },
   { id: 'risk', group: 'Laboratório', title: 'Validação e risco', ctx: 'Gates, estágios, custos e motivos, para quem quer o detalhe técnico', page: () => pageRisk() },
   { id: 'indices-regra', hidden: true, title: 'Regra (índices)', ctx: 'Relatório de uma regra dos índices: ideia, registro, leituras e operações', page: (r) => pageIndicesRegra(r.arg) },
   // reachable by link, not in the menu (absorbed by the Resultados pages)
-  { id: 'chart', hidden: true, title: 'Gráfico do backtest', ctx: 'Candles e operações de um backtest', page: uxCrypto(null, (r) => pageTrades(r)) },
-  { id: 'experiments', hidden: true, title: 'Experimentos', ctx: 'Cada execução de backtest e a decisão dos gates', page: (r) => r.arg ? pageExperiment(r.arg) : pageExperiments() },
-  { id: 'backtests', hidden: true, title: 'Backtests', ctx: 'Execuções, capital, custos e as três origens de resultado', page: () => pageBacktests() },
-  { id: 'strategies', hidden: true, title: 'Hipóteses', ctx: 'Hipóteses, famílias e comparação lado a lado', page: () => pageStrategies() },
-  { id: 'portfolio', hidden: true, title: 'Carteira', ctx: 'Carteira virtual, forward test e curvas de backtest', page: () => pagePortfolio() },
 ];
-const ALIAS = { '': 'overview', home: 'overview', 'ai-research': 'research', ai_research: 'research', airesearch: 'research', ai: 'research', agents: 'research', agentes: 'research', experimentos: 'experiments', operacoes: 'trades', graficos: 'chart', charts: 'chart', grafico: 'chart', inicio: 'overview',
+const ALIAS = { '': 'b3-demo', home: 'b3-demo', 'ai-research': 'research', ai_research: 'research', airesearch: 'research', ai: 'research', agents: 'research', agentes: 'research', experimentos: 'experiments', operacoes: 'trades', graficos: 'chart', charts: 'chart', grafico: 'chart', inicio: 'overview',
   estrategias: 'strategies', hipoteses: 'strategies', carteira: 'portfolio', ranking: 'leaderboard', explorador: 'strategy', estrategia: 'strategy', comparar: 'compare', comparacao: 'compare', backtest: 'backtests', sistema: 'data', system: 'data', 'risk-validation': 'risk', 'risk-and-validation': 'risk', validation: 'risk', risco: 'risk', 'data-infrastructure': 'data', infra: 'data', infrastructure: 'data', dados: 'data' };
 const NOT_FOUND = { id: 'notfound', title: 'Página não encontrada', ctx: 'Esta rota não existe', page: (r) => card('Página não encontrada', `A rota "#/${r.asked}" não existe.`, h('div', null, h('div', { class: 'sub' }, 'Escolha um módulo:'), h('div', { class: 'btnrow', style: 'margin-top:8px' }, ROUTES.map((x) => h('a', { href: '#/' + x.id, class: 'badge info', 'data-fkey': 'nf:' + x.id }, x.title))))) };
 function parseHash() {
@@ -2751,8 +2737,6 @@ function currentTheme() { return document.documentElement.dataset.theme || (matc
    Cripto / B3 / Substitutos tabs at its top, so the menu does not need every page of every universe expanded. */
 const NAV = [
   { id: 'b3', label: 'B3: WIN e WDO', icon: 'indices', items: [['b3-live', 'Ao vivo (conta real)', true], ['b3-demo', 'Demo Clear'], ['b3-demo-2k', 'Demo R$ 2.000'], ['b3-esteira', 'Esteira'], ['b3', 'Início'], ['b3-leaderboard', 'Ranking'], ['b3-trades', 'Operações'], ['b3-compare', 'Comparar'], ['indices', 'Agentes'], ['indices-ciclos', 'Ciclos dos agentes']] },
-  { id: 'crypto', label: 'Cripto', icon: 'overview', items: [['overview', 'Início'], ['leaderboard', 'Ranking'], ['trades', 'Operações'], ['compare', 'Comparar'], ['dryrun', 'Dry-run', true], ['aovivo', 'Ao vivo', true]] },
-  { id: 'proxies', label: 'Substitutos', icon: 'indices-mercados', note: 'Programa encerrado em 16/11/2026; fica como arquivo.', items: [['proxies', 'Início'], ['proxies-leaderboard', 'Ranking'], ['proxies-trades', 'Operações'], ['proxies-compare', 'Comparar'], ['indices-placar', 'Placar das regras'], ['indices-mercados', 'Mercados e medições']] },
   { id: 'lab', label: 'Laboratório', icon: 'research', items: [['data', 'Sistema'], ['research', 'Pesquisa com IA'], ['risk', 'Validação e risco']] },
 ];
 /* accordion: opening a page opens its group and closes the others; a click on a group header opens or closes it */

@@ -594,7 +594,7 @@ class SafetyOfThePageTests(DashboardTestCase):
 
     def test_the_page_is_one_file_with_a_hash_route_per_module(self) -> None:
         page = dashboard.ASSET_PATH.read_text(encoding="utf-8")
-        for route in ("overview", "research", "trades", "experiments", "strategies", "portfolio", "risk", "data"):
+        for route in ("research", "risk", "data", "b3-live", "b3-demo", "b3-esteira"):
             self.assertIn(f"id: '{route}'", page)
         self.assertIn("hashchange", page)
         # the embedded state, the bundled chart library and the page's own script

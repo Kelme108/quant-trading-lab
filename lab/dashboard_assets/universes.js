@@ -12,8 +12,6 @@ let UNI = 'crypto';
 const UX_META = {
   b3: { group: 'B3: WIN e WDO', short: 'B3', title: 'B3 (WIN/WDO)', unit: '% do valor de 1 contrato', markets: 'contratos',
     chart: 'Operações do backtest no motor da B3 (o mesmo do robô), sobre os candles de 15 minutos do WIN$N e do WDO$N exportados da conta de demonstração da Clear. Preços em pontos, sem ajuste de rolagem; resultados em % do valor de 1 contrato, já com os custos do cenário base em reais. Histórico simulado: nenhuma ordem foi enviada.' },
-  proxies: { group: 'Substitutos', short: 'Substitutos', title: 'Substitutos (EUA e DAX)', unit: '% do valor de 1 unidade', markets: 'mercados',
-    chart: 'Operações do backtest no motor da B3, sobre os candles da MetaQuotes-Demo (índices dos EUA, DAX e câmbio), que serviram de ponte antes dos dados da B3. Resultados em % do valor de 1 unidade, custo base. Histórico simulado.' },
 };
 const UX_PAGES = [['overview', 'Início'], ['leaderboard', 'Ranking'], ['trades', 'Operações'], ['compare', 'Comparar'], ['strategy', 'Estratégia'], ['chart', 'Gráfico']];
 const UX_ROUTE = Object.fromEntries(Object.keys(UX_META).map((u) => [u, Object.fromEntries(UX_PAGES.map(([p]) => [p, p === 'overview' ? u : `${u}-${p}`]))]));
@@ -60,6 +58,7 @@ function inUniverse(uid, fn) {
 
 /* tabs at the top of every universe page: the same page in the other universes */
 function uxTabs(page) {
+  if (Object.keys(UX_META).length < 2) return null;      /* owner 2026-12-10: only B3 is shown (no crypto, no proxies) */
   const all = [['crypto', 'Cripto']].concat(Object.entries(UX_META).map(([k, m]) => [k, m.title]));
   const href = (u) => '#/' + (u === 'crypto' ? page : UX_ROUTE[u][page]);
   return h('nav', { class: 'ux-tabs', 'aria-label': 'Universo de ativos' }, all.map(([u, label]) => h('a', { href: href(u), class: 'ux-tab', 'aria-current': u === UNI ? 'page' : null, 'data-fkey': 'ux:' + u + ':' + page }, label)));

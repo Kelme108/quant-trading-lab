@@ -105,8 +105,8 @@ class LiveDataTests(unittest.TestCase):
         from lab import dashboard
         template = dashboard.ASSET_PATH.read_text(encoding="utf-8")
         self.assertIn("/*__DRYRUN_LIVE__*/", template)
-        self.assertIn("id: 'aovivo'", template)
-        self.assertIn("pageDryrunLive", template)
+        self.assertIn("id: 'b3-demo'", template)
+        self.assertIn("pageDemoB3", template)
 
 
 if __name__ == "__main__":

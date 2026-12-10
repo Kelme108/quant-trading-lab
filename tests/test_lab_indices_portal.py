@@ -148,7 +148,7 @@ def test_page_module_is_inlined_text_only_and_local():
     text = JS.read_text(encoding="utf-8")
     for needle in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "http://", "https://", "<script", "@import"):
         assert needle not in text, needle
-    for route in ("indices", "indices-placar", "indices-ciclos", "indices-mercados", "indices-regra"):
+    for route in ("indices", "indices-ciclos", "indices-regra"):
         assert f"id: '{route}'" in page
 
 
