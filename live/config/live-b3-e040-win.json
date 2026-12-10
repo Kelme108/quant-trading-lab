@@ -1,0 +1,60 @@
+{
+  "_note": "REAL account (Clear). E-040 (conveyor family 'Clock-hour open defence', variant k=4 on 1m, exit-menu exit S2) with the fixed exit of the R$ 2,000 demo section (target R$ 35, stop R$ 55 per contract). It was never approved by the research for real money (picked among 7752 versions read: multiple testing); it runs on real money only because of the owner's recorded decision below. This file is SHA-256 pinned in its .sha256: editing it blocks the robot until the hash is recorded again. Account id, LIVE_MODE=real and the credentials come from live/.env.real (never in this file). Own magic, journal and kill switch (live/STOP-live).",
+  "mode": "live",
+  "allow_real": true,
+  "symbols": [
+    "WINZ26"
+  ],
+  "timeframe_min": 1,
+  "volume": 1,
+  "broker": {
+    "magic": 360040,
+    "server_utc_offset_hours": -3,
+    "deviation_points": 20
+  },
+  "strategy": {
+    "name": "b3_rule",
+    "rule": "E-040",
+    "market": "WIN",
+    "esteira": {
+      "tf": 1,
+      "params": {
+        "k": 4
+      },
+      "exit": "S2"
+    },
+    "fixed_exit": {
+      "take_profit_brl": 35.0,
+      "stop_brl": 55.0
+    }
+  },
+  "poll_seconds": 5,
+  "killswitch_file": "live/STOP-live",
+  "journal_db": "live/journal.live-b3-e040-win.sqlite",
+  "log_file": "live/logs/live-b3-e040-win.log",
+  "snapshot_file": "live/state/live-b3-e040-win.json",
+  "feed_file": "live/state/feed-live-b3-e040-win.json",
+  "feed_every_s": 5,
+  "sha_file": "live/config/live-b3-e040-win.sha256",
+  "risk": {
+    "max_contracts_per_symbol": 1,
+    "max_entries_per_day": 10,
+    "max_daily_loss": 100.0,
+    "max_weekly_loss": 150.0,
+    "require_stop": true,
+    "long_only": false,
+    "max_data_age_bars": 2.0
+  },
+  "owner_override": {
+    "approved": true,
+    "date": "2026-12-03",
+    "reason": "Owner asked in chat (2026-12-03) to put E-040 of the R$ 2,000 demo section on the real account, knowing the research never approved it; 1 contract, R$100/day (raised by the owner 2026-12-03 so one R$55 stop does not exceed it), R$150/week, stop required. Same day the owner added that only one contract may be open at a time across the real robots (account_contracts). 2026-12-04: the owner removed the shared one-contract-at-a-time gate ('tire o filtro de ordem do ao vivo'); each robot keeps its own 1 contract. 2026-12-04: the owner has margin for ONE contract only, so every real robot refuses an order while any contract is open or pending in the account (account_contracts)."
+  },
+  "env_file": "live/.env.real",
+  "account_contracts": {
+    "max": 1,
+    "scope": "account",
+    "lock_file": "live/state/real-win.entry.lock",
+    "_why": "owner 2026-12-04: margin for ONE contract only. Before any entry the robot checks the WHOLE account (every symbol, any magic, pending orders too) and refuses the order if a contract is already open or pending; the lock file stops two robots from entering at the same instant (live/core/exclusive.py)"
+  }
+}

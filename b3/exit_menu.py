@@ -62,6 +62,8 @@ def select(rows: list[dict], fam: es.Family, cfg: dict) -> None:
             fails.append("mean_net")
         if m["positive_slices"] < sel["min_positive_slices"]:
             fails.append("positive_slices")
+        if sel.get("min_hit_rate") and (m.get("hit_rate") or 0.0) < sel["min_hit_rate"]:
+            fails.append("hit_rate")           # owner 2026-12-03: win rate first (exit_brl_low.json)
         nb = [by.get((r["tf"], json.dumps(q, sort_keys=True, default=str), r["exit"]))
               for q in es.neighbours(fam.grid, r["params"])]
         nb += [by.get((r["tf"], json.dumps(r["params"], sort_keys=True, default=str), y))
@@ -159,7 +161,11 @@ def run(only: list[str] | None = None, markets: list[str] | None = None, config_
                 r.pop("_args", None)
                 r["candidate"] = "error" not in r and not r["fails"]
             cands = [r for r in rows if r.get("candidate")]
-            pick = max(cands, key=lambda r: r["measured"].get("net_per_year_brl", 0.0), default=None)
+            if cfg["selection"].get("pick_by") == "hit_rate":
+                key = lambda r: (r["measured"].get("hit_rate", 0.0), r["measured"].get("net_per_year_brl", 0.0))  # noqa: E731
+            else:
+                key = lambda r: r["measured"].get("net_per_year_brl", 0.0)  # noqa: E731
+            pick = max(cands, key=key, default=None)
             best = max(good, key=lambda r: r["measured"].get("mean_net_brl") or -1e9, default=None)
             report["families"].setdefault(f.id, {"title": f.title})[mk] = {
                 "versions": len(rows), "candidates": len(cands), "pick": pick,

@@ -234,6 +234,16 @@ class MT5Broker:
             raise ConnectionError(f"positions_get failed: {self.mt5.last_error()}")
         return [p for p in raw if p.magic == self.magic]
 
+    def account_volume(self, symbol: str | None = None) -> float:
+        """Volume open in the WHOLE account (every symbol when `symbol` is None), whatever the magic (hand-placed trades
+        included), plus the volume of pending orders: the margin is shared by everything on the account."""
+        self._ensure()
+        kw = {"symbol": symbol} if symbol else {}
+        pos, orders = self.mt5.positions_get(**kw), self.mt5.orders_get(**kw)
+        if pos is None or orders is None:
+            raise ConnectionError(f"positions/orders_get failed: {self.mt5.last_error()}")
+        return float(sum(p.volume for p in pos) + sum(o.volume_current for o in orders))
+
     def positions(self) -> list[Position]:
         """One aggregated Position per symbol (hedging tickets are summed).
         A SELL ticket with our magic should never exist; it is reported with a

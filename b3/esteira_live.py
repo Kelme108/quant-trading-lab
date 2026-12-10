@@ -33,7 +33,8 @@ from live.core.models import Signal
 _CFG = Path(__file__).resolve().parent / "config"
 # V-based menu S1..S4 and the fixed-BRL menu B1..B5 (owner 2026-11-21: stop/take-profit in reais)
 EXITS = {**json.loads((_CFG / "exit_menu.json").read_text(encoding="utf-8"))["exits"],
-         **json.loads((_CFG / "exit_brl.json").read_text(encoding="utf-8"))["exits"]}
+         **json.loads((_CFG / "exit_brl.json").read_text(encoding="utf-8"))["exits"],
+         **json.loads((_CFG / "exit_brl_low.json").read_text(encoding="utf-8"))["exits"]}   # L1..L8 (owner 2026-12-03)
 RULES = SessionRules(entry_start_after_open_min=15, entry_end_before_close_min=30, flatten_before_close_min=10)
 EPS = 1e-9
 BARS_PER_SESSION_1M = 560

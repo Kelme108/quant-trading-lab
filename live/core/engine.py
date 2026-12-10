@@ -45,8 +45,9 @@ class Engine:
                  calendar: B3Calendar, journal: Journal, risk: RiskManager,
                  killswitch: KillSwitch, symbols: list[str], volume: float = 1.0,
                  alert: Callable[[str], None] | None = None,
-                 control: Control | None = None) -> None:
+                 control: Control | None = None, entry_lock=None) -> None:
         self.control = control
+        self.entry_lock = entry_lock         # account-wide entry gate (live.core.exclusive.EntryLock), real account only
         self._paused = False
         self.stopped = False                 # set by the operator's `stop` command: run() leaves the loop
         self.broker, self.strategy, self.clock, self.cal = broker, strategy, clock, calendar
@@ -324,6 +325,28 @@ class Engine:
             killswitch_active=self.ks.active(), safe_mode=self.safe_mode, data_age_bars=age)
 
     def _send(self, req: OrderRequest, ctx: RiskContext) -> bool:
+        """Entry gate (real account), then the risk check and the order."""
+        lock = self.entry_lock
+        if lock is None or req.reduce_only or self.journal.has("order_sent", req.client_id):
+            return self._send_checked(req, ctx)
+        veto = None
+        if not lock.acquire():
+            veto = "account_entry_lock_busy"
+        else:
+            try:
+                open_vol = self.broker.account_volume(None if lock.scope == "account" else req.symbol)
+                if open_vol + req.volume > lock.max_contracts + 1e-9:
+                    veto = "account_max_contracts"
+                else:
+                    return self._send_checked(req, ctx)
+            except Exception as exc:                      # cannot see the account: do not enter
+                veto = f"account_volume_unknown:{type(exc).__name__}"
+            finally:
+                lock.release()
+        self.journal.log("veto", req.symbol, key=req.client_id, reasons=[veto], side=req.side)
+        return False
+
+    def _send_checked(self, req: OrderRequest, ctx: RiskContext) -> bool:
         """Risk check, write-ahead log, send, record. True if a fill was recorded."""
         if self.journal.has("order_sent", req.client_id):
             return False                                      # already handled (restart)

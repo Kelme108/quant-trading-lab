@@ -38,6 +38,9 @@ FAMILIES = [
 ]
 ```
 
+## Owner focus (2026-12-03)
+The owner is growing a small account and wants rules with a very high win rate (70% or more), even when each win is small. After your batch the conveyor also tests every family with low exits (target R$10-25, stop R$30-50) and picks by win rate. Favour ideas where price usually snaps back or continues a little right after the signal, and avoid rare, big-move ideas. Everything else below still applies.
+
 ## Rules
 - **Ids and count.** Use exactly the ids the prompt gives, one family per id, in that order. Set `author="agent"`.
 - **Allowed imports.** Only `numpy`, `pandas`, `math`, `from __future__ import annotations` and `from b3.esteira import Family`.

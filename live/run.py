@@ -222,6 +222,15 @@ def check(cfg: dict, config_path: str | Path, broker: MT5Broker) -> int:
     return 0 if not blockers else 3
 
 
+def entry_lock(cfg: dict):
+    """cfg["account_contracts"] = {"max": 1, "lock_file": ...}: the real robots share one contract at a time."""
+    a = cfg.get("account_contracts")
+    if not a:
+        return None
+    from live.core.exclusive import EntryLock
+    return EntryLock(a["lock_file"], a["max"], scope=a.get("scope", "account"))
+
+
 def run(cfg: dict, config_path: str | Path, broker: MT5Broker, clock: Clock | None = None,
         max_steps: int | None = None, sleep: Callable[[float], None] = time.sleep) -> int:
     clock = clock or SystemClock()
@@ -236,7 +245,8 @@ def run(cfg: dict, config_path: str | Path, broker: MT5Broker, clock: Clock | No
     engine = Engine(broker, strategy, clock, build_calendar(cfg, strategy), journal, risk,
                     KillSwitch(cfg.get("killswitch_file", "live/STOP")), list(cfg["symbols"]),
                     volume=float(cfg.get("volume", 1)), alert=lambda m: log.warning("ALERT %s", m),
-                    control=Control(cfg.get("command_file") or f"live/commands/{Path(config_path).stem}.json"))
+                    control=Control(cfg.get("command_file") or f"live/commands/{Path(config_path).stem}.json"),
+                    entry_lock=entry_lock(cfg))
     engine.start()
     poll, steps, errors = float(cfg.get("poll_seconds", 5)), 0, 0
     feed_file, feed_every, feed_at = cfg.get("feed_file"), float(cfg.get("feed_every_s", 5)), 0.0

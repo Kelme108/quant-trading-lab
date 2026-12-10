@@ -217,6 +217,11 @@ def write_context(batch: int, ids: list[str], cfg: dict) -> Path:
              f"plateau: >= 2/3 of one-step neighbours positive; best variant per family; overlap <= "
              f"{sc['max_overlap_with_selected']} with rules already selected.",
              "- Checks before any result: no look-ahead (prefix cuts) and the 21-session window.", "",
+             "## Owner focus (2026-12-03)",
+             "- The owner is growing a small account: he wants rules with a VERY HIGH WIN RATE (70% or more) even if each win is small, "
+             "later exited with a low target (R$10-25) and a stop about twice as large (R$30-50). Prefer ideas where price usually "
+             "snaps back or keeps going a little right after the signal (small, frequent, mean-reverting or short-burst moves), not "
+             "rare big moves. The `hit` column below is the win rate under the default exit: use it to see which themes win often.", "",
              "## Families already screened (exploration, best variant per market)", "",
              "| id | title | market | best variant | trades/yr | net R$/trade | hit | +slices | fails |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -456,11 +461,14 @@ def exit_menu(ids: list[str]) -> None:
     """Owner 2026-11-18 ('teste tudo, stop loss, take profit, novas estrategias'): every new family also runs the exit
     menu (b3/config/exit_menu.json). It writes under ops/state/exit_menu only; a failure is logged, never a cycle error.
     Owner 2026-11-21 ('pode começar... tudo que você recomendou'): the fixed-BRL menu (b3/config/exit_brl.json, high
-    hit-rate exits, target R$35/stop R$90 and neighbours) runs on the same new families too (ops/state/exit_brl)."""
+    hit-rate exits, target R$35/stop R$90 and neighbours) runs on the same new families too (ops/state/exit_brl).
+    Owner 2026-12-03 ('o foco e win rate muito alto, mesmo com baixo lucro'): the low-risk menu (b3/config/exit_brl_low.json,
+    target R$10-25 / stop R$30-50, picks by hit rate) runs on them as well (ops/state/exit_brl_low)."""
     if not ids:
         return
     fam_args = [x for i in ids for x in ("--family", i)]
-    for name, extra in (("exit_menu", []), ("exit_brl", ["--config", "b3/config/exit_brl.json"])):
+    for name, extra in (("exit_menu", []), ("exit_brl", ["--config", "b3/config/exit_brl.json"]),
+                        ("exit_brl_low", ["--config", "b3/config/exit_brl_low.json"])):
         try:
             done = _py("-m", "b3.exit_menu", "run", *extra, *fam_args, timeout=3600)
             picks = [ln for ln in done.stdout.splitlines() if " pick " in ln]

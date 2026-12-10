@@ -37,7 +37,13 @@
   "owner_override": {
     "approved": true,
     "date": "2026-11-17",
-    "reason": "Owner asked in chat to add P-026 to the real account section knowing the research rejected it on WIN exploration; same per-robot limits as the other three: 1 contract, R$50/day, R$150/week, stop required."
+    "reason": "Owner asked in chat to add P-026 to the real account section knowing the research rejected it on WIN exploration; same per-robot limits as the other three: 1 contract, R$50/day, R$150/week, stop required. 2026-12-04: the owner has margin for ONE contract only, so every real robot refuses an order while any contract is open or pending in the account (account_contracts)."
   },
-  "env_file": "live/.env.real"
+  "env_file": "live/.env.real",
+  "account_contracts": {
+    "max": 1,
+    "scope": "account",
+    "lock_file": "live/state/real-win.entry.lock",
+    "_why": "owner 2026-12-04: margin for ONE contract only. Before any entry the robot checks the WHOLE account (every symbol, any magic, pending orders too) and refuses the order if a contract is already open or pending; the lock file stops two robots from entering at the same instant (live/core/exclusive.py)"
+  }
 }
